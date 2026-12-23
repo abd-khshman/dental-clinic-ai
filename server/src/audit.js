@@ -7,3 +7,18 @@ export async function logAudit(client, { userId, action, entity, entityId, chang
     [userId, action, entity, entityId, changes],
   );
 }
+
+// Returns only the fields that are really different,
+// e.g. { phone: { old: '0790000000', new: '0791234567' } }
+export function findChanges(oldRow, newValues) {
+  const changes = {};
+
+  for (const field of Object.keys(newValues)) {
+    const newValue = newValues[field] || null; // empty text becomes NULL
+    if (newValue !== oldRow[field]) {
+      changes[field] = { old: oldRow[field], new: newValue };
+    }
+  }
+
+  return changes;
+}

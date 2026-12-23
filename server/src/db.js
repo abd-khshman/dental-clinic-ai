@@ -1,5 +1,9 @@
 import pg from 'pg';
 
+// Keep a DATE as the text PostgreSQL sends, e.g. "2026-01-15".
+// By default pg turns it into a JavaScript Date with a time, which can show the day before.
+pg.types.setTypeParser(pg.types.builtins.DATE, (text) => text);
+
 // One shared pool of reusable database connections for the whole app.
 export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,

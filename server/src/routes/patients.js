@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool, withTransaction } from '../db.js';
-import { logAudit } from '../audit.js';
+import { findChanges, logAudit } from '../audit.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { idSchema } from '../validation.js';
 
 const UNIQUE_VIOLATION = '23505'; // PostgreSQL error code
 
@@ -14,8 +15,6 @@ const patientSchema = z.object({
 });
 
 const updateSchema = patientSchema.partial(); // same rules, but every field may be left out
-
-const idSchema = z.coerce.number().int().positive(); // for :id in the URL
 
 const PAGE_SIZE = 20;
 
@@ -33,21 +32,6 @@ const SEARCH_CONDITION = `
     OR file_number ILIKE $1
     OR phone ILIKE $1
   )`;
-
-// Returns only the fields that are really different,
-// e.g. { phone: { old: '0790000000', new: '0791234567' } }
-function findChanges(oldPatient, newValues) {
-  const changes = {};
-
-  for (const field of Object.keys(newValues)) {
-    const newValue = newValues[field] || null; // empty text becomes NULL
-    if (newValue !== oldPatient[field]) {
-      changes[field] = { old: oldPatient[field], new: newValue };
-    }
-  }
-
-  return changes;
-}
 
 export const patientsRouter = Router();
 
