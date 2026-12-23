@@ -2,6 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { pool } from './db.js';
 import { authRouter } from './routes/auth.js';
+import { patientsRouter } from './routes/patients.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -9,6 +10,7 @@ const port = process.env.PORT || 3000;
 app.use(express.json()); // parses JSON request bodies into req.body
 app.use(cookieParser()); // parses cookies into req.cookies
 app.use('/api/auth', authRouter);
+app.use('/api/patients', patientsRouter);
 
 // Checks that the server is running and can reach the database.
 app.get('/api/health', async (req, res) => {

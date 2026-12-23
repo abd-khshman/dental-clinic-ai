@@ -9,3 +9,21 @@ export const pool = new pg.Pool({
 pool.on('error', (error) => {
   console.error('Unexpected database connection error:', error);
 });
+
+// Runs several queries as one unit: all of them are saved, or none of them.
+// Inside `work`, use the given client (not pool), so every query shares one connection.
+export async function withTransaction(work) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release(); // give the connection back to the pool
+  }
+}
