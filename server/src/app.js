@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import { pool } from './db.js';
 import { authRouter } from './routes/auth.js';
 import { patientsRouter } from './routes/patients.js';
+import { paymentsRouter } from './routes/payments.js';
 import { visitsRouter } from './routes/visits.js';
 
 // The app without a port: index.js starts it for real, and the tests start their own copy.
@@ -11,9 +12,10 @@ export const app = express();
 app.use(express.json()); // parses JSON request bodies into req.body
 app.use(cookieParser()); // parses cookies into req.cookies
 app.use('/api/auth', authRouter);
-// Has /patients/:id/visits, so it comes before patientsRouter, which would check the login first
-// and hide a missing requireAuth in visits.js from the tests.
+// These two have /patients/:id/... paths, so they come before patientsRouter, which would check
+// the login first and hide a missing requireAuth in their files from the tests.
 app.use('/api', visitsRouter);
+app.use('/api', paymentsRouter);
 app.use('/api/patients', patientsRouter);
 
 // Checks that the server is running and can reach the database.

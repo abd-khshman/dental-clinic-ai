@@ -3,38 +3,12 @@ import { z } from 'zod';
 import { pool, withTransaction } from '../db.js';
 import { findChanges, logAudit } from '../audit.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { idSchema } from '../validation.js';
-
-const CLINIC_TIMEZONE = 'Asia/Amman';
-const OLDEST_VISIT_DATE = '2000-01-01'; // also catches typing mistakes such as 0206-01-15
-
-// Today's date at the clinic, e.g. "2026-01-15". The en-CA format is year-month-day.
-function getClinicToday() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: CLINIC_TIMEZONE });
-}
-
-// Dates written as year-month-day sort correctly as text, so >= and <= work here.
-function isAllowedVisitDate(date) {
-  return date >= OLDEST_VISIT_DATE && date <= getClinicToday();
-}
-
-// Writes a cost the way the database returns it: "25.5" and "025.50" both become "25.500".
-// Without this, sending "25.5" for a saved "25.500" would look like a change.
-function normalizeCost(cost) {
-  const [whole, decimals = ''] = cost.split('.');
-  return `${Number(whole)}.${decimals.padEnd(3, '0')}`; // Number() only removes zeros at the start
-}
+import { dateSchema, idSchema, moneySchema } from '../validation.js';
 
 const visitSchema = z.object({
-  visit_date: z.iso
-    .date()
-    .refine(isAllowedVisitDate, `Must be between ${OLDEST_VISIT_DATE} and today`),
+  visit_date: dateSchema,
   treatment: z.string().trim().min(1).max(1000),
-  // Text, not a number, so it stays exact. The limits match NUMERIC(10,3) in the database.
-  cost: z
-    .string()
-    .regex(/^\d{1,7}(\.\d{1,3})?$/, 'Must be text like "25.500"')
-    .transform(normalizeCost),
+  cost: moneySchema,
 });
 
 const updateSchema = visitSchema.partial(); // same rules, but every field may be left out
