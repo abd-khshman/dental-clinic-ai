@@ -144,7 +144,7 @@ patientsRouter.post('/', async (req, res) => {
     if (error.code === UNIQUE_VIOLATION) {
       return res.status(409).json({ error: 'This file number is already in use' });
     }
-    throw error; // anything else goes to the error handler in index.js
+    throw error; // anything else goes to the error handler in app.js
   }
 });
 
