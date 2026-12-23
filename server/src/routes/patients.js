@@ -92,6 +92,42 @@ patientsRouter.get('/:id', async (req, res) => {
   res.json({ patient });
 });
 
+// The balance is computed on every request and never stored.
+patientsRouter.get('/:id/balance', async (req, res) => {
+  const id = idSchema.safeParse(req.params.id);
+  if (!id.success) {
+    return res.status(400).json({ error: 'Invalid patient id' });
+  }
+
+  // Checked separately, because totals of zero cannot tell us
+  // whether the patient has no visits and payments or does not exist.
+  const found = await pool.query('SELECT id FROM patients WHERE id = $1 AND deleted_at IS NULL', [
+    id.data,
+  ]);
+  if (found.rowCount === 0) {
+    return res.status(404).json({ error: 'Patient not found' });
+  }
+
+  // The inner SELECT computes the three totals, and the outer one computes the balance from them.
+  // SUM of no rows is NULL, so COALESCE turns it into 0.000 (a plain 0 would be returned as "0").
+  const result = await pool.query(
+    `SELECT visits_total - payments_total + refunds_total AS balance,
+            visits_total, payments_total, refunds_total
+     FROM (
+       SELECT
+         (SELECT COALESCE(SUM(cost), 0.000) FROM visits
+          WHERE patient_id = $1 AND deleted_at IS NULL) AS visits_total,
+         (SELECT COALESCE(SUM(amount), 0.000) FROM payments
+          WHERE patient_id = $1 AND deleted_at IS NULL AND type = 'payment') AS payments_total,
+         (SELECT COALESCE(SUM(amount), 0.000) FROM payments
+          WHERE patient_id = $1 AND deleted_at IS NULL AND type = 'refund') AS refunds_total
+     ) AS totals`,
+    [id.data],
+  );
+
+  res.json(result.rows[0]);
+});
+
 patientsRouter.post('/', async (req, res) => {
   const input = patientSchema.safeParse(req.body);
   if (!input.success) {
