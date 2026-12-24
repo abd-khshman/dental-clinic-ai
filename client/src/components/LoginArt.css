@@ -1,0 +1,258 @@
+/* 1. Colors. The ones that change at night have a name here, and get new values in part 4. */
+.login-art {
+  --art-sky: var(--sky);
+  --art-stone-light: #fbf6ea;
+  --art-stone: #f2e8d3;
+  --art-stone-dark: #e6d7ba;
+  --art-haze: rgb(232 244 250 / 0.42);
+  --art-glass: #1f5e8c;
+  --art-pot: #f2e8d3;
+
+  --art-moon: #f6efd9;
+  --art-sill: #f4f8fa;
+  --art-leaf: #4f8271;
+  --art-leaf-dark: #3a6758;
+
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+/* 2. Which color each part uses */
+.art-sky {
+  fill: var(--art-sky);
+}
+
+.art-haze {
+  fill: var(--art-haze); /* a thin fog that makes the far buildings lighter */
+}
+
+.art-stone0 {
+  fill: var(--art-stone-light);
+}
+
+.art-stone1 {
+  fill: var(--art-stone);
+}
+
+.art-stone2,
+.art-shade2 {
+  fill: var(--art-stone-dark);
+}
+
+.art-shade {
+  fill: rgb(74 54 30 / 0.13);
+}
+
+.art-glass {
+  fill: var(--art-glass);
+  opacity: 0.55;
+}
+
+.art-sun {
+  fill: #ebcb86;
+}
+
+.art-moon {
+  fill: var(--art-moon);
+}
+
+.art-cloud,
+.art-white,
+.art-sill {
+  fill: var(--surface);
+}
+
+.art-sill2 {
+  fill: rgb(22 24 29 / 0.22);
+}
+
+.art-leaf {
+  fill: var(--art-leaf);
+}
+
+.art-leaf2,
+.art-tree {
+  fill: var(--art-leaf-dark);
+}
+
+.art-pot {
+  fill: var(--art-pot);
+}
+
+.art-blue,
+.art-file1 {
+  fill: #1f5e8c;
+}
+
+.art-red {
+  fill: #b5443a;
+}
+
+/* Parts drawn as lines, not filled shapes */
+.art-stars,
+.art-birds,
+.art-stem,
+.art-bar,
+.art-frame,
+.art-bristle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-stars {
+  stroke: var(--art-moon);
+  stroke-width: 3;
+}
+
+.art-birds {
+  stroke: var(--blue);
+  stroke-width: 1.8;
+}
+
+.art-stem {
+  stroke: var(--art-leaf-dark);
+  stroke-width: 2.5;
+}
+
+.art-bar {
+  stroke: var(--art-sill);
+  stroke-width: 6;
+}
+
+.art-frame {
+  stroke: var(--art-sill);
+  stroke-width: 12;
+}
+
+.art-bristle {
+  stroke: #d5e3eb;
+  stroke-width: 1.5;
+}
+
+/* 3. Movement during the day */
+.art-sun {
+  animation: art-sunrise 2.2s ease-out backwards;
+}
+
+.art-cloud {
+  animation: art-drift 18s ease-in-out infinite alternate;
+}
+
+.art-cloud--far {
+  opacity: 0.8;
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+.art-birds {
+  animation: art-fly 24s 3s linear infinite backwards;
+}
+
+.art-sway {
+  transform-origin: 357px 334px; /* the bottom of the plant, so it moves from its base */
+  animation: art-sway 5s ease-in-out infinite alternate;
+}
+
+/* The other branches move at other speeds, so they do not all move together. */
+.art-sway--2 {
+  animation-duration: 6.5s;
+  animation-delay: -2s;
+}
+
+.art-sway--3 {
+  animation-duration: 7.5s;
+  animation-delay: -4s;
+}
+
+@keyframes art-sunrise {
+  from {
+    transform: translateY(150px);
+  }
+}
+
+@keyframes art-drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+
+@keyframes art-fly {
+  from {
+    transform: translate(20px, 40px);
+  }
+  to {
+    transform: translate(480px, -30px);
+  }
+}
+
+@keyframes art-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+/* 4. Night: only while the cursor is in the password field.
+   :has() means "a .login that contains a focused #password". */
+.art-moon {
+  transform: translateY(170px); /* hidden below, behind the buildings */
+}
+
+.art-stars {
+  opacity: 0;
+}
+
+/* Colors and movement change slowly, not at once. */
+.login-art * {
+  transition:
+    fill 0.9s ease,
+    opacity 0.9s ease,
+    transform 1.2s ease;
+}
+
+.login:has(#password:focus) .login-art {
+  --art-sky: #16263f;
+  --art-stone-light: #56657c;
+  --art-stone: #48576f;
+  --art-stone-dark: #3b4a62;
+  --art-haze: rgb(22 38 63 / 0.38);
+  --art-glass: #ebcb86; /* the lights are on */
+  --art-pot: #d5e3eb;
+}
+
+.login:has(#password:focus) .art-sun {
+  transform: translateY(190px);
+}
+
+.login:has(#password:focus) .art-moon {
+  transform: none;
+}
+
+.login:has(#password:focus) .art-stars {
+  opacity: 0.9;
+}
+
+.login:has(#password:focus) :is(.art-cloud, .art-birds) {
+  opacity: 0;
+}
+
+.login:has(#password:focus) .art-glass {
+  opacity: 0.95;
+  transition-delay: 0.5s;
+}
+
+/* Some windows light up later, and some stay dim. */
+.login:has(#password:focus) .art-glass:nth-of-type(3n) {
+  transition-delay: 0.9s;
+}
+
+.login:has(#password:focus) .art-glass:nth-of-type(5n) {
+  opacity: 0.25;
+}

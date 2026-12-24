@@ -1,0 +1,175 @@
+/* Shared by the whole app: design values, small resets, and the parts that many pages use. */
+
+/* 1. Design values. Change a value here and it changes everywhere. */
+:root {
+  /* Colors */
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --ink: #16181d;
+  --ink-muted: rgb(22 24 29 / 0.64);
+  --line-field: rgb(22 24 29 / 0.46); /* borders of buttons and inputs */
+  --blue: #1d4b70;
+  --sky: #e8f4fa;
+  --gold: #c29b4b;
+  --danger: #9c3a32;
+  --danger-soft: #f8eeec;
+
+  /* Text */
+  --font: system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --shadow: 0 16px 48px rgb(22 24 29 / 0.16);
+  --tap: 44px; /* smallest height that is easy to press with a finger */
+}
+
+/* 2. Resets */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* width includes padding and border */
+}
+
+body,
+h1,
+p {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-md);
+  line-height: 1.7;
+}
+
+button,
+input {
+  font: inherit; /* browsers give these their own font */
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* 3. Page title, with a short gold line under it */
+.page-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.page-title::after {
+  content: '';
+  display: block;
+  inline-size: var(--space-7);
+  block-size: 2px;
+  margin-block-start: var(--space-3);
+  background: var(--gold);
+}
+
+/* 4. Button */
+.btn {
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--sky);
+}
+
+.btn--primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.btn--primary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.btn--quiet {
+  border-color: transparent;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 5. Form field: a label, an input, and an error message */
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field__error {
+  font-size: var(--text-xs);
+  color: var(--danger);
+}
+
+.field__error:empty {
+  display: none; /* no empty space when there is no error */
+}
+
+/* 6. Alert: a problem that does not belong to one field */
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* 7. Some people turn animations off in their system, because movement makes them dizzy. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,35 @@
+.emblem {
+  inline-size: 84px;
+  block-size: 84px;
+  margin-inline-start: calc(var(--space-3) * -1); /* the drawing has empty space at its edge */
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.emblem__tooth,
+.emblem__smile {
+  stroke-dasharray: 1; /* one dash, as long as the whole line */
+  animation: emblem-draw 1.6s ease-in-out backwards;
+}
+
+.emblem__tooth {
+  stroke: var(--blue);
+}
+
+.emblem__smile {
+  stroke: var(--gold);
+  animation-duration: 0.7s;
+  animation-delay: 1.3s; /* the smile comes after the tooth */
+}
+
+/* Starts with the dash moved out of view, then moves it into place. */
+@keyframes emblem-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

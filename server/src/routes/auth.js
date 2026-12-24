@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { pool } from '../db.js';
@@ -19,9 +20,18 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+// Stops password guessing: 10 failed logins from one address (IP), then 429 until the 15 minutes end.
+// The count is kept in memory, so a server restart clears it.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes, in milliseconds
+  limit: 10,
+  skipSuccessfulRequests: true, // correct logins are not counted
+  message: { error: 'Too many failed logins. Try again later' },
+});
+
 export const authRouter = Router();
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimiter, async (req, res) => {
   const input = loginSchema.safeParse(req.body);
   if (!input.success) {
     return res.status(400).json({ error: 'A valid email and a password are required' });

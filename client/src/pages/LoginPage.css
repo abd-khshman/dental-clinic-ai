@@ -1,0 +1,100 @@
+/* Phone first: the blue part is above the form. */
+.login {
+  display: grid;
+  min-block-size: 100dvh; /* at least the full height of the screen */
+  background: var(--surface);
+}
+
+.login__frame {
+  display: grid;
+  grid-template-rows: auto 1fr; /* the blue part takes what it needs, the form takes the rest */
+}
+
+.login__scene {
+  display: grid;
+  grid-template-columns: 1fr 184px; /* the phrase, then a small drawing */
+  align-items: center;
+  padding-block-start: var(--space-2);
+  padding-inline-start: var(--space-5);
+  overflow: hidden;
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.login__phrase {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance; /* lines of similar length, so no word is left alone */
+}
+
+.login__panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  inline-size: 100%;
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding: var(--space-5);
+}
+
+.login__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between; /* the emblem on one side, the language button on the other */
+}
+
+.login__hint {
+  margin-block-start: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.login__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Wide screens: one card in the middle, with the blue part beside the form. */
+@media (min-width: 900px) {
+  .login {
+    place-items: center;
+    padding: var(--space-6);
+    background: var(--bg);
+  }
+
+  .login__frame {
+    grid-template: 1fr / 1fr 1fr; /* one row, two equal columns */
+    inline-size: 100%;
+    max-inline-size: 1080px;
+    min-block-size: 672px;
+    overflow: hidden; /* keeps the blue part inside the rounded corners */
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .login__scene {
+    grid-template: auto 1fr / 1fr; /* the phrase above, the drawing below it */
+    align-items: end; /* the drawing touches the bottom */
+    padding: var(--space-7) 0 0;
+  }
+
+  .login__scene .login-art {
+    max-inline-size: 500px;
+    margin-inline: auto;
+  }
+
+  .login__phrase {
+    max-inline-size: 11em;
+    padding-inline: var(--space-7);
+    font-size: var(--text-2xl);
+    line-height: 1.4;
+  }
+
+  .login__panel {
+    align-content: center;
+    max-inline-size: none;
+    padding: var(--space-6) var(--space-7);
+  }
+}
