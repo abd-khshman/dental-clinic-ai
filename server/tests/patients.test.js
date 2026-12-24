@@ -25,6 +25,15 @@ async function createPatient(fields = {}) {
   return response.body.patient;
 }
 
+async function addVisit(patientId, visitDate, treatment) {
+  const response = await request('POST', `/api/patients/${patientId}/visits`, {
+    cookie: secretary,
+    body: { visit_date: visitDate, treatment, cost: '10' },
+  });
+  assert.equal(response.status, 201);
+  return response.body.visit;
+}
+
 async function getAuditRows(patientId) {
   const result = await pool.query(
     `SELECT user_id, action, changes FROM audit_log
@@ -113,9 +122,9 @@ describe('POST /api/patients', () => {
 });
 
 describe('GET /api/patients', () => {
-  test('returns 20 per page, newest first, without repeating anyone', async () => {
+  test('returns 24 per page, newest first, without repeating anyone', async () => {
     const createdIds = [];
-    for (let i = 1; i <= 21; i += 1) {
+    for (let i = 1; i <= 25; i += 1) {
       const patient = await createPatient({ full_name: `Paging ${i}` });
       createdIds.push(patient.id);
     }
@@ -123,8 +132,8 @@ describe('GET /api/patients', () => {
     const page1 = await searchPatients('Paging', 1);
     const page2 = await searchPatients('Paging', 2);
 
-    assert.equal(page1.total, 21);
-    assert.equal(page1.patients.length, 20);
+    assert.equal(page1.total, 25);
+    assert.equal(page1.patients.length, 24);
     assert.equal(page2.patients.length, 1);
     const listedIds = [...page1.patients, ...page2.patients].map((patient) => patient.id);
     assert.deepEqual(listedIds, createdIds.reverse());
@@ -149,6 +158,55 @@ describe('GET /api/patients', () => {
     assert.equal((await searchPatients('5551')).patients[0].id, patient.id);
     assert.equal((await searchPatients('find-77')).patients[0].id, patient.id);
     assert.equal((await searchPatients('%')).total, 0);
+  });
+
+  test('search treats Arabic and Latin digits as the same', async () => {
+    const latin = await createPatient({ file_number: 'DIGIT-2468', phone: '0771357924' });
+    const arabic = await createPatient({ phone: '٠٧٧٩٦٤٢٥٣١' });
+
+    const cases = [
+      ['٠٧٧١٣٥', latin], // Arabic digits find a phone saved in Latin digits
+      ['0779642', arabic], // and the other way around
+      ['٢٤٦٨', latin], // file number
+    ];
+    for (const [search, patient] of cases) {
+      const { patients } = await searchPatients(search);
+      assert.deepEqual(
+        patients.map((found) => found.id),
+        [patient.id],
+        `search: ${search}`,
+      );
+    }
+  });
+
+  test('shows the last visit by date, and skips deleted visits', async () => {
+    const patient = await createPatient({ full_name: 'Last Visit' });
+    await addVisit(patient.id, '2026-03-10', 'Filling');
+    await addVisit(patient.id, '2026-01-05', 'Added later, but older');
+
+    const before = (await searchPatients('Last Visit')).patients[0];
+    assert.equal(before.last_visit_date, '2026-03-10');
+    assert.equal(before.last_treatment, 'Filling');
+
+    // On the same day, the visit added last is the last visit.
+    const newest = await addVisit(patient.id, '2026-03-10', 'Crown');
+    const afterAdding = (await searchPatients('Last Visit')).patients[0];
+    assert.equal(afterAdding.last_treatment, 'Crown');
+
+    await request('DELETE', `/api/visits/${newest.id}`, { cookie: doctor });
+    const afterDeleting = (await searchPatients('Last Visit')).patients[0];
+    assert.equal(afterDeleting.last_treatment, 'Filling');
+  });
+
+  test('a patient without visits and payments is still in the list', async () => {
+    await createPatient({ full_name: 'Nothing Yet' });
+
+    const { patients } = await searchPatients('Nothing Yet');
+
+    assert.equal(patients.length, 1);
+    assert.equal(patients[0].last_visit_date, null);
+    assert.equal(patients[0].last_treatment, null);
+    assert.equal(patients[0].balance, '0.000');
   });
 
   test('does not include medical_notes', async () => {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Navigate, Route, Routes } from 'react-router';
 import { sendRequest } from './api.js';
+import { AppLayout } from './components/AppLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { PatientsPage } from './pages/PatientsPage.jsx';
 
 export function App() {
   const [user, setUser] = useState(null); // null = not logged in
@@ -26,35 +28,18 @@ export function App() {
 
   if (isChecking) return null; // an empty page for a moment, so the login page does not flash
   if (!user) return <LoginPage onLogin={setUser} />;
-  return <TemporaryHome user={user} onLogout={() => setUser(null)} />;
-}
-
-// Only to check that login works. The patient list will replace it.
-function TemporaryHome({ user, onLogout }) {
-  const { t } = useTranslation();
-  const [hasError, setHasError] = useState(false);
-
-  async function handleLogout() {
-    try {
-      await sendRequest('POST', '/auth/logout'); // only the server can remove the cookie
-      onLogout();
-    } catch {
-      setHasError(true); // the cookie is still there, so the user stays logged in
-    }
-  }
 
   return (
-    <main>
-      <h1 className="page-title">{user.name}</h1>
-      <p>{t(user.role)}</p>
-      <button className="btn" type="button" onClick={handleLogout}>
-        {t('signOut')}
-      </button>
-      {hasError && (
-        <p className="alert" role="alert">
-          {t('serverError')}
-        </p>
-      )}
-    </main>
+    <Routes>
+      {/* No path: it only wraps the pages inside it with the menu and the top bar */}
+      <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
+        <Route
+          path="/patients"
+          element={<PatientsPage onSessionExpired={() => setUser(null)} />}
+        />
+        {/* Any other URL. "replace" keeps the wrong URL out of the history, so the back button works */}
+        <Route path="*" element={<Navigate to="/patients" replace />} />
+      </Route>
+    </Routes>
   );
 }

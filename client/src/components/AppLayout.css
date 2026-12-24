@@ -1,0 +1,173 @@
+/* Phone first: the menu is a bar at the bottom of the screen. */
+.sidebar {
+  position: fixed; /* stays in place while the page scrolls */
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 1; /* above the page */
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.sidebar__user {
+  display: none; /* shown in the top bar instead */
+}
+
+.sidebar__link {
+  position: relative; /* the gold line is placed inside it */
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-block-size: 60px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--on-blue-muted);
+  text-decoration: none;
+}
+
+.sidebar__link:hover {
+  color: var(--surface);
+}
+
+.sidebar__link:focus-visible {
+  outline-color: var(--surface);
+  outline-offset: -4px; /* inside the link, or the edge of the menu would hide it */
+}
+
+.sidebar__link[aria-current='page'] {
+  background: rgb(255 255 255 / 0.13);
+  color: var(--surface);
+}
+
+/* A gold line on the current page */
+.sidebar__link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: var(--gold);
+}
+
+.topbar {
+  position: sticky; /* stays at the top while the page scrolls */
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 64px;
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.topbar .emblem {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: 0;
+}
+
+.topbar__title {
+  flex: 1; /* takes the free space, so the buttons move to the end */
+  line-height: 1.4;
+}
+
+.topbar__clinic {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.topbar__user {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.layout__main {
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4) calc(60px + var(--space-6)); /* 60px = the bottom menu */
+}
+
+.layout__main > .alert {
+  margin-block-end: var(--space-4);
+}
+
+/* Wide screens: the menu is a column beside the page. */
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr); /* 0: a wide page cannot push the column wider */
+  }
+
+  .sidebar {
+    position: sticky;
+    inset-block: 0 auto;
+    block-size: 100dvh;
+    overflow-y: auto;
+  }
+
+  .sidebar__user {
+    display: grid;
+    justify-items: center;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+    text-align: center;
+    overflow-wrap: anywhere; /* a long email goes to a second line */
+  }
+
+  .sidebar__user .avatar {
+    inline-size: 76px;
+    block-size: 76px;
+    margin-block-end: var(--space-3);
+  }
+
+  /* White on blue, the opposite of the normal avatar */
+  .sidebar__user .avatar__tooth {
+    fill: var(--surface);
+  }
+
+  .sidebar__user .avatar__letter {
+    fill: var(--blue);
+  }
+
+  .sidebar__name {
+    font-weight: 600;
+  }
+
+  .sidebar__detail {
+    font-size: var(--text-xs);
+    color: var(--on-blue-muted);
+  }
+
+  .sidebar__link {
+    display: flex;
+    gap: var(--space-3);
+    min-block-size: 48px;
+    padding-inline: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  /* The gold line moves from the top to the start side */
+  .sidebar__link[aria-current='page']::before {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    inline-size: 3px;
+    block-size: auto;
+  }
+
+  .topbar {
+    padding-inline: var(--space-6);
+  }
+
+  .topbar__clinic {
+    font-size: var(--text-md);
+  }
+
+  .topbar__user {
+    display: none; /* shown in the menu instead */
+  }
+
+  .layout__main {
+    padding: var(--space-6);
+  }
+}

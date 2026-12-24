@@ -1,0 +1,35 @@
+import './Icon.css';
+
+// The drawing of each icon, copied from the design. Add new icons here.
+const DRAWINGS = {
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.4-3.6 3-5.5 6.5-5.5s6.1 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2" />
+    </>
+  ),
+  phone: (
+    <path d="M6.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" />
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
+  logout: <path d="M10 4.5H5v15h5M9.5 12H20M16.5 8.5 20 12l-3.5 3.5" />,
+};
+
+// isDirectional: the icon points to a side, so it is mirrored in Arabic.
+// aria-hidden: screen readers skip it, so its button or link needs a text or an aria-label.
+export function Icon({ name, isDirectional = false }) {
+  return (
+    <svg
+      className={isDirectional ? 'icon icon--directional' : 'icon'}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      {DRAWINGS[name]}
+    </svg>
+  );
+}

@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
-import { App } from '../src/App.jsx';
 import { fakeApi } from './helpers.js';
+import { renderApp } from './renderApp.jsx';
 
 const DOCTOR = { id: '1', name: 'Test Doctor', email: 'doctor@clinic.test', role: 'doctor' };
 const WRONG_LOGIN = 'البريد الإلكتروني أو كلمة السر غير صحيحة.';
@@ -14,7 +14,7 @@ async function openLoginPage(loginAnswer) {
     'GET /api/auth/me': { status: 401 },
     'POST /api/auth/login': loginAnswer,
   });
-  render(<App />);
+  renderApp();
   await screen.findByLabelText('البريد الإلكتروني'); // waits until /me has answered
 
   fakeFetch.mockClear(); // forget the /me request, so tests count only what comes after it
@@ -99,7 +99,7 @@ describe('login', () => {
 describe('after login', () => {
   test('a refresh keeps the user logged in', async () => {
     fakeApi({ 'GET /api/auth/me': { status: 200, body: { user: DOCTOR } } });
-    render(<App />);
+    renderApp();
 
     await screen.findByText('Test Doctor');
   });
@@ -109,7 +109,7 @@ describe('after login', () => {
       'GET /api/auth/me': { status: 200, body: { user: DOCTOR } },
       'POST /api/auth/logout': { status: 204 },
     });
-    render(<App />);
+    renderApp();
 
     await userEvent.click(await screen.findByRole('button', { name: 'تسجيل الخروج' }));
 
@@ -121,7 +121,7 @@ describe('after login', () => {
       'GET /api/auth/me': { status: 200, body: { user: DOCTOR } },
       'POST /api/auth/logout': 'offline',
     });
-    render(<App />);
+    renderApp();
 
     await userEvent.click(await screen.findByRole('button', { name: 'تسجيل الخروج' }));
 

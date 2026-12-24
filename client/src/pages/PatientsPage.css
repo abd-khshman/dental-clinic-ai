@@ -1,0 +1,50 @@
+/* The title and the search. On a phone they are above each other. */
+.patients-header {
+  display: grid;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.patients-header .page-title::after {
+  margin-block-start: var(--space-1);
+}
+
+/* Phone first: one card in each row. minmax(0, 1fr) keeps the columns equal, even with a long text. */
+.patients-grid {
+  display: grid;
+  gap: var(--space-6) var(--space-5);
+  margin-block-start: var(--space-6);
+}
+
+/* Instead of the cards: an error, or no patients */
+.patients-message {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+  padding: var(--space-7) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .patients-header {
+    grid-template-columns: auto 1fr; /* the search takes the rest of the row */
+  }
+
+  .patients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1160px) {
+  .patients-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

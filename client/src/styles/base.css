@@ -7,12 +7,20 @@
   --surface: #ffffff;
   --ink: #16181d;
   --ink-muted: rgb(22 24 29 / 0.64);
+  --line: rgb(22 24 29 / 0.1); /* thin lines between parts of the page */
   --line-field: rgb(22 24 29 / 0.46); /* borders of buttons and inputs */
   --blue: #1d4b70;
+  --on-blue-muted: rgb(255 255 255 / 0.74); /* less important text on blue */
   --sky: #e8f4fa;
   --gold: #c29b4b;
   --danger: #9c3a32;
   --danger-soft: #f8eeec;
+  --warning: #7d5817;
+  --warning-soft: #f8f2e5;
+  --success: #2f6650;
+  --success-soft: #ecf4f0;
+  --folder: #d6e7f1; /* the paper file of a patient */
+  --folder-line: #c3d8e5;
 
   /* Text */
   --font: system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
@@ -34,6 +42,7 @@
 
   --radius-sm: 8px;
   --radius: 12px;
+  --radius-lg: 16px;
   --shadow: 0 16px 48px rgb(22 24 29 / 0.16);
   --tap: 44px; /* smallest height that is easy to press with a finger */
 }
@@ -47,8 +56,17 @@
 
 body,
 h1,
-p {
+h2,
+p,
+ul,
+dl,
+dd {
   margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none; /* no dots, because our lists are cards */
 }
 
 body {
@@ -122,6 +140,23 @@ input {
   cursor: default;
 }
 
+/* A button with only an icon. It needs an aria-label. */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--sky);
+}
+
 /* 5. Form field: a label, an input, and an error message */
 .field {
   display: grid;
@@ -164,7 +199,51 @@ input {
   font-size: var(--text-sm);
 }
 
-/* 7. Some people turn animations off in their system, because movement makes them dizzy. */
+/* 7. Badge: a short colored status */
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+.badge--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* 8. Skeleton: a gray line in place of a text that is still loading */
+.skeleton {
+  display: block;
+  inline-size: 60%;
+  block-size: 12px;
+  border-radius: var(--space-1);
+  background: var(--line);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 9. Read by screen readers, but not seen on the page */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 10. Some people turn animations off in their system, because movement makes them dizzy. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -16,9 +16,31 @@ export const translations = {
       tooManyLogins: 'محاولات كثيرة غير صحيحة. حاول مرة أخرى بعد 15 دقيقة.',
 
       // After login. The role names are the ones the API uses.
+      mainMenu: 'القائمة الرئيسية',
       signOut: 'تسجيل الخروج',
       doctor: 'طبيب',
       secretary: 'سكرتيرة',
+
+      // Patients page
+      patients: 'المرضى',
+      loading: 'جارٍ التحميل',
+      retry: 'إعادة المحاولة',
+      noPatients: 'لا يوجد مرضى بعد',
+      searchLabel: 'ابحث بالاسم أو الهاتف أو رقم الملف',
+      searchHint: 'اسم، هاتف أو رقم ملف',
+      noResults: 'لا توجد نتائج مطابقة',
+      clearSearch: 'مسح البحث',
+
+      // Patient card
+      file: 'ملف',
+      lastVisit: 'آخر زيارة',
+      lastTreatment: 'آخر علاج',
+      none: 'لا يوجد',
+      balance: 'الرصيد',
+      accountStatus: 'حالة الحساب',
+      due: 'مستحق',
+      credit: 'رصيد للمريض',
+      settled: 'مسدّد',
 
       serverError: 'تعذّر الاتصال بالسيرفر. حاول مرة أخرى بعد قليل.',
 
@@ -42,9 +64,31 @@ export const translations = {
       tooManyLogins: 'Too many failed attempts. Try again in 15 minutes.',
 
       // After login. The role names are the ones the API uses.
+      mainMenu: 'Main menu',
       signOut: 'Sign out',
       doctor: 'Doctor',
       secretary: 'Secretary',
+
+      // Patients page
+      patients: 'Patients',
+      loading: 'Loading',
+      retry: 'Try again',
+      noPatients: 'No patients yet',
+      searchLabel: 'Search by name, phone or file number',
+      searchHint: 'Name, phone or file number',
+      noResults: 'No matching patients',
+      clearSearch: 'Clear search',
+
+      // Patient card
+      file: 'File',
+      lastVisit: 'Last visit',
+      lastTreatment: 'Last treatment',
+      none: 'None',
+      balance: 'Balance',
+      accountStatus: 'Account',
+      due: 'Due',
+      credit: 'Patient credit',
+      settled: 'Settled',
 
       serverError: 'Could not reach the server. Try again in a moment.',
 

@@ -71,6 +71,25 @@ test('balance = visits - payments + refunds, for both roles', async () => {
   }
 });
 
+test('the patient list shows the balance of each patient', async () => {
+  const first = await createPatient('LIST-1');
+  const second = await createPatient('LIST-2');
+  await addVisit(first.id, '60');
+  await addPayment(first.id, 'payment', '50');
+  await addPayment(first.id, 'refund', '5.5');
+  await addVisit(second.id, '20');
+
+  const response = await request('GET', '/api/patients?search=LIST-', { cookie: secretary });
+
+  assert.equal(response.status, 200);
+  const balances = response.body.patients.map((patient) => [patient.id, patient.balance]);
+  assert.deepEqual(balances, [
+    [second.id, '20.000'], // newest patient first
+    [first.id, '15.500'],
+  ]);
+  assert.equal((await getBalance(first.id)).body.balance, '15.500'); // the same as /balance
+});
+
 test('a patient without visits and payments gets "0.000" everywhere', async () => {
   const { id } = await createPatient('P-EMPTY');
 

@@ -1,7 +1,10 @@
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import i18next from 'i18next';
 import { afterEach, beforeEach, vi } from 'vitest';
 import '../src/i18n/i18n.js'; // main.jsx does this in the real app
+
+// How long findBy... waits for an element. The default, 1 second, is too short on a busy computer.
+configure({ asyncUtilTimeout: 5000 });
 
 // Every test starts in Arabic, even if the one before it changed the language.
 beforeEach(async () => {

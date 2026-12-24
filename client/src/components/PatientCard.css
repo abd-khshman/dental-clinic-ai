@@ -1,0 +1,116 @@
+.patient-card {
+  display: grid;
+  grid-template-rows: 36px 1fr; /* the tab, then the folder. 1fr: cards in one row have equal heights */
+  min-inline-size: 0; /* lets a long text be cut instead of making the card wider */
+}
+
+.patient-card__tab {
+  justify-self: start; /* as wide as its text */
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 110px;
+  padding-inline: var(--space-5);
+  border-start-start-radius: var(--radius);
+  border-start-end-radius: var(--radius);
+  background: var(--folder);
+  font-size: var(--text-sm);
+}
+
+.patient-card__number {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* The blue folder, seen only above the white page */
+.patient-card__folder {
+  display: grid;
+  min-inline-size: 0;
+  padding-block-start: var(--space-3);
+  border-radius: var(--radius-lg);
+  border-start-start-radius: 0; /* the tab is attached to this corner */
+  background: var(--folder);
+}
+
+.patient-card__page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--folder-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.patient-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 68px; /* the same height with and without a phone */
+}
+
+.patient-card__name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.patient-card__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+  padding: 2px var(--space-3);
+  border-radius: 999px; /* larger than the height, so the ends are round */
+  background: var(--sky);
+  color: var(--blue);
+  font-size: var(--text-sm);
+}
+
+.patient-card__phone .icon {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.patient-card__rows {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.patient-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.patient-card__row dt {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+/* A long treatment is cut, with "..." at its end */
+.patient-card__row dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.patient-card__avatar-skeleton {
+  flex: none;
+  inline-size: 60px;
+  block-size: 60px;
+}
+
+/* As tall as a line of text, so the page does not jump when the patients arrive */
+.patient-card__rows .skeleton {
+  margin-block: 6px;
+}

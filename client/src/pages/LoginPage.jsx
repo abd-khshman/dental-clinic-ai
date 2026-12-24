@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sendRequest } from '../api.js';
 import { Emblem } from '../components/Emblem.jsx';
+import { LanguageButton } from '../components/LanguageButton.jsx';
 import { LoginArt } from '../components/LoginArt.jsx';
 import './LoginPage.css';
 
@@ -22,14 +23,12 @@ function findErrors(email, password) {
 
 // onLogin receives the user after a successful login.
 export function LoginPage({ onLogin }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({}); // one wrong field, shown under it
   const [formError, setFormError] = useState(''); // the login itself failed, shown above the form
   const [isSending, setIsSending] = useState(false);
-
-  const otherLanguage = i18n.language === 'ar' ? 'en' : 'ar';
 
   async function handleSubmit(event) {
     event.preventDefault(); // stops the browser from reloading the page
@@ -67,13 +66,7 @@ export function LoginPage({ onLogin }) {
         <section className="login__panel">
           <div className="login__top">
             <Emblem />
-            <button
-              className="btn btn--quiet"
-              type="button"
-              onClick={() => i18n.changeLanguage(otherLanguage)}
-            >
-              {t('otherLanguage')}
-            </button>
+            <LanguageButton />
           </div>
 
           <div>

@@ -1,0 +1,16 @@
+.avatar {
+  flex: none;
+  inline-size: 60px;
+  block-size: 60px;
+}
+
+.avatar__tooth {
+  fill: var(--blue);
+}
+
+.avatar__letter {
+  fill: var(--surface);
+  font-size: 26px;
+  font-weight: 600;
+  text-anchor: middle; /* x is the middle of the letter, not its start */
+}
