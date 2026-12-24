@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const CLINIC_TIMEZONE = 'Asia/Amman';
+export const CLINIC_TIMEZONE = 'Asia/Amman';
 const OLDEST_DATE = '2000-01-01'; // also catches typing mistakes such as 0206-01-15
 
 export const idSchema = z.coerce.number().int().positive(); // for :id in the URL

@@ -1,6 +1,7 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { pool } from './db.js';
+import { auditLogRouter } from './routes/auditLog.js';
 import { authRouter } from './routes/auth.js';
 import { patientsRouter } from './routes/patients.js';
 import { paymentsRouter } from './routes/payments.js';
@@ -17,6 +18,7 @@ app.use('/api/auth', authRouter);
 app.use('/api', visitsRouter);
 app.use('/api', paymentsRouter);
 app.use('/api/patients', patientsRouter);
+app.use('/api/audit-log', auditLogRouter);
 
 // Checks that the server is running and can reach the database.
 app.get('/api/health', async (req, res) => {
