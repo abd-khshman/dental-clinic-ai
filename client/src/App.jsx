@@ -40,7 +40,7 @@ export function App() {
         />
         <Route
           path="/patients/:id"
-          element={<PatientPage onSessionExpired={() => setUser(null)} />}
+          element={<PatientPage user={user} onSessionExpired={() => setUser(null)} />}
         />
         {/* Any other URL. "replace" keeps the wrong URL out of the history, so the back button works */}
         <Route path="*" element={<Navigate to="/patients" replace />} />

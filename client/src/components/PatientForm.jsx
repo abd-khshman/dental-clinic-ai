@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sendRequest } from '../api.js';
+import { findChanges } from '../forms.js';
 import { isValidPhone } from '../validation.js';
 import { Dialog, DialogActions } from './Dialog.jsx';
 import { Field } from './Field.jsx';
@@ -26,16 +27,6 @@ function getStartValues(patient) {
     phone: patient.phone ?? '',
     medical_notes: patient.medical_notes ?? '',
   };
-}
-
-// Returns only the fields that the user changed. If someone else has just edited another field,
-// their change is kept, because we do not send the old value of that field.
-function findChanges(oldValues, newValues) {
-  const changes = {};
-  for (const name of Object.keys(newValues)) {
-    if (newValues[name] !== oldValues[name]) changes[name] = newValues[name];
-  }
-  return changes;
 }
 
 // Edits the given patient, or adds a new one if there is no patient.

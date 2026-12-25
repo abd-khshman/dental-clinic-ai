@@ -12,7 +12,7 @@
   margin-block-start: var(--space-4);
 }
 
-/* On a phone the edit button is on its own line, under the name */
+/* On a phone the buttons are on their own line, under the name */
 .patient-head {
   flex-wrap: wrap;
 }
@@ -22,13 +22,24 @@
   min-inline-size: 0;
 }
 
-.patient-head__edit {
+.patient-head__actions {
+  display: flex;
   flex: 1 1 100%;
+  gap: var(--space-2);
+}
+
+.patient-head__actions .btn {
+  flex: 1 1 auto; /* the buttons fill the line, and the longer text gets more of it */
+  padding-inline: var(--space-2); /* so both texts stay on one line on a small phone */
 }
 
 @media (min-width: 600px) {
-  .patient-head__edit {
-    flex: none; /* as wide as its text, so it stays beside the name */
+  .patient-head__actions {
+    flex: none; /* as wide as the buttons, so they stay beside the name */
+  }
+
+  .patient-head__actions .btn {
+    padding-inline: var(--space-4);
   }
 }
 

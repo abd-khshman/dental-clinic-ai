@@ -98,7 +98,7 @@ describe('adding a patient', () => {
 
     await fillAndSave();
 
-    await screen.findByText('رقم الملف مستخدم لمريض آخر');
+    await screen.findByText('رقم الملف مستخدم، وقد يكون لمريض محذوف. اختر رقماً آخر');
     expect(document.activeElement).toBe(screen.getByLabelText('رقم الملف'));
     expect(screen.getByLabelText('الاسم').value).toBe('ليلى حسن');
   });
@@ -171,7 +171,7 @@ describe('editing a patient', () => {
   });
 
   test.each([
-    [409, 'رقم الملف مستخدم لمريض آخر'],
+    [409, 'رقم الملف مستخدم، وقد يكون لمريض محذوف. اختر رقماً آخر'],
     [404, 'المريض غير موجود، أو تم حذفه.'], // deleted while the form was open
   ])('a %i shows "%s", and the form stays open', async (status, message) => {
     await openEditForm({ status });

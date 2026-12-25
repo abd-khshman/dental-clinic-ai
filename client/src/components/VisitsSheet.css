@@ -83,6 +83,18 @@
   overflow-wrap: anywhere;
 }
 
+/* The buttons fill their cell, so the line does not become taller */
+.visits-table .visits-table__tools {
+  padding: 0;
+  text-align: center;
+  white-space: nowrap; /* the two buttons stay beside each other */
+}
+
+.visits-table__tools .icon-btn {
+  display: inline-grid;
+  vertical-align: middle;
+}
+
 .visits-table__empty {
   color: var(--ink-muted);
   text-align: center;

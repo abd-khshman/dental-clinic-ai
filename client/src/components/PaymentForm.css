@@ -1,0 +1,52 @@
+/* The two types, beside each other. Browsers draw a border around a fieldset, so it is removed. */
+.payment-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.payment-types legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+
+/* The whole box can be pressed, not only the small circle */
+.payment-types__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* :has = the box whose circle is chosen */
+.payment-types__choice:has(:checked) {
+  border-color: var(--ink);
+  background: var(--sky);
+}
+
+.payment-types__choice input {
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.refund-warning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--text-sm);
+}
+
+.refund-warning:empty {
+  display: none; /* no empty box when there is no warning */
+}

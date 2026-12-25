@@ -113,6 +113,19 @@ textarea {
   line-height: 1.4;
 }
 
+/* A section title with a button beside it. The margins move from the title to the whole row. */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block: var(--space-6) var(--space-4);
+}
+
+.section-head .section-title {
+  margin-block: 0;
+}
+
 /* 4. Button */
 .btn {
   min-block-size: var(--tap);
@@ -136,6 +149,18 @@ textarea {
 }
 
 .btn--primary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* For deleting */
+.btn--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.btn--danger:hover {
   border-color: var(--ink);
   background: var(--ink);
 }
@@ -172,6 +197,14 @@ textarea {
 
 .icon-btn:hover {
   background: var(--sky);
+}
+
+.icon-btn--danger {
+  color: var(--danger);
+}
+
+.icon-btn--danger:hover {
+  background: var(--danger-soft);
 }
 
 .icon-btn:disabled {

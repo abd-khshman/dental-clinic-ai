@@ -60,7 +60,13 @@ export const translations = {
       // Visits
       visits: 'الزيارات',
       noVisits: 'لا توجد زيارات مسجلة',
+      addVisit: 'إضافة زيارة',
+      editVisit: 'تعديل الزيارة',
+      editVisitOf: 'تعديل زيارة {{date}}',
+      deleteVisitOf: 'حذف زيارة {{date}}',
+      visitNotFound: 'الزيارة غير موجودة، أو تم حذفها.',
       cost: 'التكلفة',
+      costJod: 'التكلفة (د.أ)',
       treatment: 'العلاج',
       date: 'التاريخ',
       addedBy: 'أضافها: {{name}}',
@@ -70,6 +76,15 @@ export const translations = {
       noPayments: 'لا توجد دفعات مسجلة',
       payment: 'دفعة',
       refund: 'مرجع',
+      addPayment: 'إضافة دفعة',
+      editPayment: 'تعديل الدفعة',
+      editPaymentOf: 'تعديل {{type}} {{amount}}، {{date}}',
+      deletePaymentOf: 'حذف {{type}} {{amount}}، {{date}}',
+      paymentNotFound: 'الدفعة غير موجودة، أو تم حذفها.',
+      paymentType: 'النوع',
+      amountJod: 'المبلغ (د.أ)',
+      noteOptional: 'ملاحظة (اختياري)',
+      largeRefund: 'المرجع أكبر مما دفعه المريض. تأكد من المبلغ قبل الحفظ.',
 
       serverError: 'تعذّر الاتصال بالسيرفر. حاول مرة أخرى بعد قليل.',
 
@@ -84,10 +99,31 @@ export const translations = {
       save: 'حفظ',
       cancel: 'إلغاء',
 
+      // Deleting. payment and refund have their own texts, because of the Arabic grammar.
+      delete: 'حذف',
+      deletePatient: 'حذف المريض',
+      deletePatientTitle: 'حذف المريض؟',
+      deletePatientText:
+        'سيتم حذف ملف {{name}} (رقم {{fileNumber}}) مع الزيارات والدفعات. لا يمكن استرجاعه من التطبيق، ويبقى رقم الملف محجوزاً.',
+      deleteVisitTitle: 'حذف الزيارة؟',
+      deleteVisitText:
+        'سيتم حذف زيارة {{date}} بقيمة {{amount}}، وسيتغيّر رصيد المريض. لا يمكن استرجاعها من التطبيق.',
+      deletePaymentTitle: 'حذف الدفعة؟',
+      deletePaymentText:
+        'سيتم حذف دفعة {{date}} بقيمة {{amount}}، وسيتغيّر رصيد المريض. لا يمكن استرجاعها من التطبيق.',
+      deleteRefundTitle: 'حذف المرجع؟',
+      deleteRefundText:
+        'سيتم حذف مرجع {{date}} بقيمة {{amount}}، وسيتغيّر رصيد المريض. لا يمكن استرجاعه من التطبيق.',
+      deleteNotAllowed: 'ليس لديك صلاحية للحذف.',
+
       // Form errors
       requiredField: 'هذا الحقل مطلوب',
       invalidPhone: 'اكتب رقماً من 10 خانات يبدأ بـ 07',
-      usedFileNumber: 'رقم الملف مستخدم لمريض آخر',
+      invalidDate: 'اختر تاريخاً من سنة 2000 حتى اليوم',
+      invalidMoney: 'اكتب مبلغاً مثل 25 أو 25.500',
+      zeroMoney: 'اكتب مبلغاً أكبر من صفر',
+      // The list does not show deleted patients, so the message says why the number may not be found.
+      usedFileNumber: 'رقم الملف مستخدم، وقد يكون لمريض محذوف. اختر رقماً آخر',
       invalidEmail: 'اكتب بريداً إلكترونياً صحيحاً',
     },
   },
@@ -150,7 +186,13 @@ export const translations = {
       // Visits
       visits: 'Visits',
       noVisits: 'No visits recorded',
+      addVisit: 'Add visit',
+      editVisit: 'Edit visit',
+      editVisitOf: 'Edit visit of {{date}}',
+      deleteVisitOf: 'Delete visit of {{date}}',
+      visitNotFound: 'This visit does not exist, or was deleted.',
       cost: 'Cost',
+      costJod: 'Cost (JOD)',
       treatment: 'Treatment',
       date: 'Date',
       addedBy: 'Added by: {{name}}',
@@ -160,6 +202,15 @@ export const translations = {
       noPayments: 'No payments recorded',
       payment: 'Payment',
       refund: 'Refund',
+      addPayment: 'Add payment',
+      editPayment: 'Edit payment',
+      editPaymentOf: 'Edit {{type}} {{amount}}, {{date}}',
+      deletePaymentOf: 'Delete {{type}} {{amount}}, {{date}}',
+      paymentNotFound: 'This payment does not exist, or was deleted.',
+      paymentType: 'Type',
+      amountJod: 'Amount (JOD)',
+      noteOptional: 'Note (optional)',
+      largeRefund: 'This refund is larger than what the patient paid. Check the amount before saving.',
 
       serverError: 'Could not reach the server. Try again in a moment.',
 
@@ -174,10 +225,31 @@ export const translations = {
       save: 'Save',
       cancel: 'Cancel',
 
+      // Deleting. payment and refund have their own texts, because of the Arabic grammar.
+      delete: 'Delete',
+      deletePatient: 'Delete patient',
+      deletePatientTitle: 'Delete patient?',
+      deletePatientText:
+        'The file of {{name}} (number {{fileNumber}}) will be deleted, with the visits and payments. The app cannot restore it, and the file number stays reserved.',
+      deleteVisitTitle: 'Delete visit?',
+      deleteVisitText:
+        'The visit of {{date}} for {{amount}} will be deleted, and the balance will change. The app cannot restore it.',
+      deletePaymentTitle: 'Delete payment?',
+      deletePaymentText:
+        'The payment of {{date}} for {{amount}} will be deleted, and the balance will change. The app cannot restore it.',
+      deleteRefundTitle: 'Delete refund?',
+      deleteRefundText:
+        'The refund of {{date}} for {{amount}} will be deleted, and the balance will change. The app cannot restore it.',
+      deleteNotAllowed: 'You are not allowed to delete.',
+
       // Form errors
       requiredField: 'This field is required',
       invalidPhone: 'Enter 10 digits that start with 07',
-      usedFileNumber: 'Another patient has this file number',
+      invalidDate: 'Choose a date from the year 2000 until today',
+      invalidMoney: 'Enter an amount like 25 or 25.500',
+      zeroMoney: 'Enter an amount above zero',
+      // The list does not show deleted patients, so the message says why the number may not be found.
+      usedFileNumber: 'This file number is used, maybe by a deleted patient. Choose another number',
       invalidEmail: 'Enter a valid email address',
     },
   },
