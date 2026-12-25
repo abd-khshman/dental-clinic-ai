@@ -52,6 +52,7 @@ export const translations = {
       patientWithFile: '{{name}}، ملف {{fileNumber}}',
       notSavedYet: 'لم تُحفظ بعد',
       saved: 'تم الحفظ',
+      replacedByNewer: 'استُبدلت ببطاقة أحدث.',
       reviewAndSave: 'مراجعة وحفظ',
       openPatient: 'فتح ملف المريض',
 
@@ -202,6 +203,7 @@ export const translations = {
       patientWithFile: '{{name}}, file {{fileNumber}}',
       notSavedYet: 'Not saved yet',
       saved: 'Saved',
+      replacedByNewer: 'Replaced by a newer card.',
       reviewAndSave: 'Review and save',
       openPatient: 'Open patient file',
 

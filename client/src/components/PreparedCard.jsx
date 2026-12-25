@@ -10,8 +10,9 @@ import './PreparedCard.css';
 // A visit or payment that the assistant prepared. Nothing is saved until the user presses "Save"
 // in the form, which is the same form as on the patient page.
 // result is the result of the tool: { saved, patient, visit } or { saved, patient, payment }.
+// isReplaced: a newer card corrects this one, so this one cannot be saved any more.
 // onSaved receives the saved visit or payment from the API.
-export function PreparedCard({ result, onSaved, onSessionExpired }) {
+export function PreparedCard({ result, isReplaced, onSaved, onSessionExpired }) {
   const { t, i18n } = useTranslation();
   const { saved, patient, visit, payment } = result;
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -68,11 +69,13 @@ export function PreparedCard({ result, onSaved, onSessionExpired }) {
         </p>
       )}
 
-      {saved ? (
+      {saved && (
         <Link className="btn prepared__link" to={`/patients/${patient.id}`}>
           {t('openPatient')}
         </Link>
-      ) : (
+      )}
+      {!saved && isReplaced && <p className="prepared__text">{t('replacedByNewer')}</p>}
+      {!saved && !isReplaced && (
         <button className="btn btn--primary" type="button" onClick={openForm} disabled={isLoading}>
           {t('reviewAndSave')}
         </button>

@@ -15,6 +15,20 @@ function isVisible(message) {
   return message.toolCalls.length === 0;
 }
 
+// Did a later question prepare the same kind of record for the same patient? For example "20", and
+// then "no, make it 25". The older card must not be saved too.
+// Two cards from the same question are both kept, because the user asked for both.
+function isReplaced(messages, index) {
+  const { name, result } = messages[index];
+  const laterMessages = messages.slice(index + 1);
+  const nextQuestion = laterMessages.findIndex((message) => message.role === 'user');
+  if (nextQuestion === -1) return false; // no later question
+
+  return laterMessages
+    .slice(nextQuestion)
+    .some((message) => message.name === name && message.result.patient.id === result.patient.id);
+}
+
 function ChatMessage({ role, text }) {
   const { t } = useTranslation();
 
@@ -44,6 +58,7 @@ export function AssistantPage() {
   const [text, setText] = useState(''); // what the user is typing
   const endRef = useRef(null);
   const isEmpty = messages.length === 0 && question === null;
+  const visibleMessages = messages.filter(isVisible);
 
   // Goes down to the newest message, also when the user comes back from another page.
   useEffect(() => {
@@ -88,11 +103,12 @@ export function AssistantPage() {
       {/* role="log": screen readers read each new message when it appears */}
       <div className="chat" role="log" aria-label={t('conversation')}>
         {/* The index is a safe key here, because messages are only added at the end */}
-        {messages.filter(isVisible).map((message, index) =>
+        {visibleMessages.map((message, index) =>
           message.role === 'tool' ? (
             <PreparedCard
               key={index}
               result={message.result}
+              isReplaced={isReplaced(visibleMessages, index)}
               onSaved={(savedRecord) => markSaved(message.callId, savedRecord)}
               onSessionExpired={onSessionExpired}
             />

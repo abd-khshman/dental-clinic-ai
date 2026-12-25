@@ -213,6 +213,85 @@ test('an expired login opens the login page', async () => {
   await screen.findByRole('button', { name: 'تسجيل الدخول' });
 });
 
+// --- A newer card replaces the older one ---
+
+const REPLACED = 'استُبدلت ببطاقة أحدث.';
+
+// Asks a second question, for which the agent prepared this too.
+async function askAgain(answers, values, patient = PATIENT) {
+  const answer = preparedAnswer(values);
+  answer.body.messages[1].callId = 'c2';
+  answer.body.messages[1].result.patient = patient;
+  answer.body.messages[2] = { ...FINAL_ANSWER, text: 'Second answer' };
+  answers[ASK] = answer;
+  await userEvent.type(screen.getByRole('textbox'), 'Next{Enter}');
+  await screen.findByText('Second answer');
+}
+
+function getReviewButtons() {
+  return screen.queryAllByRole('button', { name: 'مراجعة وحفظ' });
+}
+
+test.each([
+  ['another amount', { ...PAYMENT, amount: '25.000' }],
+  ['a refund', { ...PAYMENT, type: 'refund' }],
+])('correcting a payment to %s leaves only the button of the new card', async (_, corrected) => {
+  const { answers, fakeFetch } = await askForCard(
+    { payment: PAYMENT },
+    { [SAVE_PAYMENT]: savedAnswer('payment', corrected) },
+  );
+
+  await askAgain(answers, { payment: corrected });
+
+  screen.getByText(REPLACED);
+  expect(getReviewButtons()).toHaveLength(1);
+  await pressReview();
+  await screen.findByRole('dialog');
+  await pressSave();
+  await screen.findByText('تم الحفظ');
+  expect(getSent(fakeFetch, SAVE_PAYMENT)).toEqual([{ ...corrected, note: '' }]);
+  expect(getReviewButtons()).toHaveLength(0); // the old button does not come back
+});
+
+test.each([
+  ['a visit of the same patient', { visit: VISIT }, PATIENT],
+  ['a payment of another patient', { payment: PAYMENT }, { ...PATIENT, id: '10' }],
+])('%s does not replace a payment', async (_, values, patient) => {
+  const { answers } = await askForCard({ payment: PAYMENT });
+
+  await askAgain(answers, values, patient);
+
+  expect(screen.queryByText(REPLACED)).toBeNull();
+  expect(getReviewButtons()).toHaveLength(2);
+});
+
+test('two payments from the same question can both be saved', async () => {
+  const answer = preparedAnswer({ payment: PAYMENT });
+  const [, first] = answer.body.messages;
+  answer.body.messages.splice(2, 0, { ...first, callId: 'c2' });
+  await askForCard({ payment: PAYMENT }, { [ASK]: answer });
+
+  expect(screen.queryByText(REPLACED)).toBeNull();
+  expect(getReviewButtons()).toHaveLength(2);
+});
+
+test('a saved card stays saved after a newer one', async () => {
+  const { answers } = await askForCard(
+    { payment: PAYMENT },
+    { [SAVE_PAYMENT]: savedAnswer('payment', PAYMENT) },
+  );
+  await pressReview();
+  await screen.findByRole('dialog');
+  await pressSave();
+  await screen.findByText('تم الحفظ');
+
+  await askAgain(answers, { payment: { ...PAYMENT, amount: '25.000' } });
+
+  screen.getByText('تم الحفظ');
+  expect(screen.queryByText(REPLACED)).toBeNull();
+  expect(getReviewButtons()).toHaveLength(1);
+});
+
 test('a tool that failed shows no card', async () => {
   const answer = preparedAnswer({ payment: PAYMENT });
   answer.body.messages[1].result = { error: 'Patient not found' };
