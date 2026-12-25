@@ -30,22 +30,41 @@ function findErrors(values) {
 }
 
 // What the form shows before the user types. The names are the ones the API uses.
-function getStartValues(payment) {
-  if (!payment) return { type: 'payment', amount: '', payment_date: getClinicToday(), note: '' };
+function getStartValues(payment, preparedValues) {
+  if (!payment) {
+    return {
+      type: 'payment',
+      amount: '',
+      payment_date: getClinicToday(),
+      ...preparedValues,
+      note: preparedValues?.note ?? '', // an input needs text, so null becomes ''
+    };
+  }
   return {
     type: payment.type,
     amount: payment.amount,
     payment_date: payment.payment_date,
-    note: payment.note ?? '', // an input needs text, so null becomes ''
+    note: payment.note ?? '',
   };
 }
 
 // Edits the given payment or refund, or adds a new one to the patient if there is none.
 // totals is the answer of GET /patients/:id/balance, used only for the refund warning.
-// onSaved receives nothing: the page asks the API for the new payments and balance.
-export function PaymentForm({ patientId, payment, totals, onSaved, onClose, onSessionExpired }) {
+// The assistant page also gives preparedValues, what a new payment starts with, and patient, whose
+// name is shown in the form. The patient page needs neither.
+// onSaved receives the saved payment from the API.
+export function PaymentForm({
+  patientId,
+  payment,
+  totals,
+  patient,
+  preparedValues,
+  onSaved,
+  onClose,
+  onSessionExpired,
+}) {
   const { t } = useTranslation();
-  const startValues = getStartValues(payment);
+  const startValues = getStartValues(payment, preparedValues);
   const [values, setValues] = useState(startValues);
   const [errors, setErrors] = useState({}); // one for each wrong field, shown under it
   const [formError, setFormError] = useState(''); // a problem with the whole form, shown above it
@@ -82,9 +101,10 @@ export function PaymentForm({ patientId, payment, totals, onSaved, onClose, onSe
 
     setIsSending(true);
     try {
-      if (payment) await sendRequest('PATCH', `/payments/${payment.id}`, changes);
-      else await sendRequest('POST', `/patients/${patientId}/payments`, newValues);
-      onSaved();
+      const data = payment
+        ? await sendRequest('PATCH', `/payments/${payment.id}`, changes)
+        : await sendRequest('POST', `/patients/${patientId}/payments`, newValues);
+      onSaved(data.payment);
       dialog.close(); // this also runs onClose
     } catch (error) {
       if (error.status === 401) return onSessionExpired();
@@ -101,6 +121,12 @@ export function PaymentForm({ patientId, payment, totals, onSaved, onClose, onSe
         {formError && (
           <p className="alert" role="alert">
             {t(formError)}
+          </p>
+        )}
+
+        {patient && (
+          <p className="dialog__patient">
+            {t('patientWithFile', { name: patient.full_name, fileNumber: patient.file_number })}
           </p>
         )}
 

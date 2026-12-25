@@ -1,17 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { pool, withTransaction } from '../db.js';
+import { withTransaction } from '../db.js';
 import { findChanges, logAudit } from '../audit.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { dateSchema, idSchema, moneySchema } from '../validation.js';
-
-const paymentSchema = z.object({
-  type: z.enum(['payment', 'refund']), // refund = money given back to the patient
-  // moneySchema already turned "0" and "0.0" into "0.000", so one comparison is enough.
-  amount: moneySchema.refine((amount) => amount !== '0.000', 'Must be more than 0'),
-  payment_date: dateSchema,
-  note: z.string().trim().max(1000).nullish(), // nullish = may be missing or null
-});
+import { getPatientPayments } from '../patientData.js';
+import { idSchema, paymentSchema } from '../validation.js';
 
 const updateSchema = paymentSchema.partial(); // same rules, but every field may be left out
 
@@ -25,29 +18,12 @@ paymentsRouter.get('/patients/:id/payments', requireAuth, async (req, res) => {
     return res.status(400).json({ error: 'Invalid patient id' });
   }
 
-  // Checked separately, because an empty list alone cannot tell us
-  // whether the patient has no payments or does not exist.
-  const found = await pool.query('SELECT id FROM patients WHERE id = $1 AND deleted_at IS NULL', [
-    patientId.data,
-  ]);
-  if (found.rowCount === 0) {
+  const payments = await getPatientPayments(patientId.data);
+  if (!payments) {
     return res.status(404).json({ error: 'Patient not found' });
   }
 
-  // Payments and refunds together, newest first. On the same day, the one added last comes first.
-  const result = await pool.query(
-    `SELECT payments.id, payments.patient_id, payments.type, payments.amount,
-            payments.payment_date, payments.note,
-            payments.created_by, users.name AS created_by_name,
-            payments.created_at, payments.updated_at
-     FROM payments
-     JOIN users ON users.id = payments.created_by
-     WHERE payments.patient_id = $1 AND payments.deleted_at IS NULL
-     ORDER BY payments.payment_date DESC, payments.id DESC`,
-    [patientId.data],
-  );
-
-  res.json({ payments: result.rows });
+  res.json({ payments });
 });
 
 paymentsRouter.post('/patients/:id/payments',requireAuth, async (req, res) => {

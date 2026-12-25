@@ -12,6 +12,12 @@
   display: none; /* shown in the top bar instead */
 }
 
+.sidebar__links {
+  display: grid;
+  grid-auto-flow: column; /* the links are beside each other */
+  grid-auto-columns: 1fr; /* with the same width */
+}
+
 .sidebar__link {
   position: relative; /* the gold line is placed inside it */
   display: grid;
@@ -137,6 +143,10 @@
   .sidebar__detail {
     font-size: var(--text-xs);
     color: var(--on-blue-muted);
+  }
+
+  .sidebar__links {
+    display: block; /* the links are above each other */
   }
 
   .sidebar__link {

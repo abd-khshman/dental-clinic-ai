@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { sendRequest } from '../api.js';
+import { useConversation } from '../useConversation.js';
 import { Avatar } from './Avatar.jsx';
 import { Emblem } from './Emblem.jsx';
 import { Icon } from './Icon.jsx';
@@ -10,9 +11,11 @@ import './AppLayout.css';
 
 // The menu and the top bar around every page after login.
 // React Router puts the current page in place of <Outlet />.
-export function AppLayout({ user, onLogout }) {
+export function AppLayout({ user, onLogout, onSessionExpired }) {
   const { t } = useTranslation();
   const [hasLogoutError, setHasLogoutError] = useState(false);
+  // Kept here because this component stays while the pages change, and is removed at logout.
+  const conversation = useConversation({ onSessionExpired });
 
   async function handleLogout() {
     try {
@@ -35,11 +38,15 @@ export function AppLayout({ user, onLogout }) {
           </p>
         </div>
 
-        <nav aria-label={t('mainMenu')}>
+        <nav className="sidebar__links" aria-label={t('mainMenu')}>
           {/* NavLink adds aria-current="page" by itself when its page is open */}
           <NavLink className="sidebar__link" to="/patients">
             <Icon name="users" />
             {t('patients')}
+          </NavLink>
+          <NavLink className="sidebar__link" to="/assistant">
+            <Icon name="chat" />
+            {t('assistant')}
           </NavLink>
         </nav>
       </aside>
@@ -72,7 +79,8 @@ export function AppLayout({ user, onLogout }) {
               {t('serverError')}
             </p>
           )}
-          <Outlet />
+          {/* AssistantPage reads the context with useOutletContext() */}
+          <Outlet context={{ ...conversation, onSessionExpired }} />
         </main>
       </div>
     </div>

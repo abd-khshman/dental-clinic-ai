@@ -160,6 +160,22 @@ test('does not try again when the 30 seconds have ended', async () => {
   assert.equal(fetch.mock.calls[0].arguments[1].signal, timeoutMock.mock.calls[0].result);
 });
 
+test('the signal of the caller cancels the request too', async () => {
+  const fetchMock = fakeGemini({ status: 'completed', steps: [modelOutput('Hi')] });
+  const controller = new AbortController();
+
+  await generateReply({
+    instructions: 'Be short',
+    messages: [QUESTION],
+    signal: controller.signal,
+  });
+
+  const sentSignal = fetchMock.mock.calls[0].arguments[1].signal;
+  assert.equal(sentSignal.aborted, false);
+  controller.abort();
+  assert.equal(sentSignal.aborted, true);
+});
+
 test('an error that is not JSON still gives a clear message', async () => {
   mock.method(globalThis, 'fetch', async () => new Response('<h1>Bad gateway</h1>', { status: 502 }));
 
@@ -180,6 +196,127 @@ test('a reply without text is an error', async () => {
 
   await assert.rejects(generateReply({ instructions: 'Be short', messages: [QUESTION] }), /no text/);
 });
+
+// --- Tools ---
+
+const BALANCE_TOOL = {
+  name: 'get_patient_balance',
+  description: 'Returns the balance of one patient',
+  parameters: {
+    type: 'object',
+    properties: { patient_id: { type: 'integer' } },
+    required: ['patient_id'],
+  },
+};
+
+// A step in which Gemini asks for the balance of a patient.
+function balanceCall(id, patientId) {
+  return {
+    type: 'function_call',
+    id,
+    name: 'get_patient_balance',
+    arguments: { patient_id: patientId },
+  };
+}
+
+function askWithTools(messages = [QUESTION]) {
+  return generateReply({ instructions: 'Be short', messages, tools: [BALANCE_TOOL] });
+}
+
+test('sends the tools in the format of Gemini', async () => {
+  const fetchMock = fakeGemini({ status: 'completed', steps: [modelOutput('Hi')] });
+
+  const reply = await askWithTools();
+
+  const body = JSON.parse(fetchMock.mock.calls[0].arguments[1].body);
+  assert.deepEqual(body.tools, [{ type: 'function', ...BALANCE_TOOL }]);
+  assert.deepEqual(reply.toolCalls, []); // the model may answer without using them
+});
+
+test('a reply that asks for a tool has the call, and no text is not an error', async () => {
+  fakeGemini({ status: 'requires_action', steps: [balanceCall('call-1', 5)] });
+
+  const reply = await askWithTools();
+
+  assert.equal(reply.text, '');
+  assert.deepEqual(reply.toolCalls, [
+    { id: 'call-1', name: 'get_patient_balance', arguments: { patient_id: 5 } },
+  ]);
+});
+
+test('returns all the calls when one reply asks for several', async () => {
+  fakeGemini({
+    status: 'requires_action',
+    steps: [balanceCall('call-1', 5), balanceCall('call-2', 6)],
+  });
+
+  const reply = await askWithTools();
+
+  assert.deepEqual(
+    reply.toolCalls.map((call) => [call.id, call.arguments.patient_id]),
+    [
+      ['call-1', 5],
+      ['call-2', 6],
+    ],
+  );
+});
+
+test('finds the call even when the status is "completed"', async () => {
+  fakeGemini({ status: 'completed', steps: [balanceCall('call-1', 5)] });
+
+  const reply = await askWithTools();
+
+  assert.equal(reply.toolCalls.length, 1);
+});
+
+test('sends the results of the tools after the unchanged reply that asked for them', async () => {
+  const steps = [
+    { type: 'thought', signature: 'abc' },
+    balanceCall('call-1', 5),
+    balanceCall('call-2', 6),
+  ];
+  const fetchMock = fakeGemini({ status: 'requires_action', steps });
+
+  const reply = await askWithTools();
+  await askWithTools([
+    QUESTION,
+    reply,
+    { role: 'tool', callId: 'call-1', name: 'get_patient_balance', result: { balance: '25.500' } },
+    { role: 'tool', callId: 'call-2', name: 'get_patient_balance', result: { error: 'Not found' } },
+  ]);
+
+  const secondBody = JSON.parse(fetchMock.mock.calls[1].arguments[1].body);
+  assert.deepEqual(secondBody.input, [
+    { type: 'user_input', content: [{ type: 'text', text: 'Hello' }] },
+    ...steps,
+    {
+      type: 'function_result',
+      call_id: 'call-1',
+      name: 'get_patient_balance',
+      result: [{ type: 'text', text: '{"balance":"25.500"}' }],
+    },
+    {
+      type: 'function_result',
+      call_id: 'call-2',
+      name: 'get_patient_balance',
+      result: [{ type: 'text', text: '{"error":"Not found"}' }],
+    },
+  ]);
+});
+
+test('"requires_action" without a call or text is an error', async () => {
+  fakeGemini({ status: 'requires_action', steps: [] });
+
+  await assert.rejects(askWithTools(), /no text and no tool calls/);
+});
+
+test('a call in a reply that was cut is an error, because its arguments may be missing', async () => {
+  fakeGemini({ status: 'incomplete', steps: [balanceCall('call-1', 5)] });
+
+  await assert.rejects(askWithTools(), /incomplete/);
+});
+
+// --- Settings ---
 
 test('a missing key gives a clear error, and nothing is sent', async () => {
   delete process.env.GEMINI_API_KEY;

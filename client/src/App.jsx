@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { sendRequest } from './api.js';
 import { AppLayout } from './components/AppLayout.jsx';
+import { AssistantPage } from './pages/AssistantPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { PatientPage } from './pages/PatientPage.jsx';
 import { PatientsPage } from './pages/PatientsPage.jsx';
@@ -33,7 +34,15 @@ export function App() {
   return (
     <Routes>
       {/* No path: it only wraps the pages inside it with the menu and the top bar */}
-      <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
+      <Route
+        element={
+          <AppLayout
+            user={user}
+            onLogout={() => setUser(null)}
+            onSessionExpired={() => setUser(null)}
+          />
+        }
+      >
         <Route
           path="/patients"
           element={<PatientsPage onSessionExpired={() => setUser(null)} />}
@@ -42,6 +51,7 @@ export function App() {
           path="/patients/:id"
           element={<PatientPage user={user} onSessionExpired={() => setUser(null)} />}
         />
+        <Route path="/assistant" element={<AssistantPage />} />
         {/* Any other URL. "replace" keeps the wrong URL out of the history, so the back button works */}
         <Route path="*" element={<Navigate to="/patients" replace />} />
       </Route>

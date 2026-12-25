@@ -1,0 +1,42 @@
+/* On the same side as the answers of the assistant */
+.prepared {
+  justify-self: end;
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(85%, 360px);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere; /* a long word goes to a second line */
+}
+
+.prepared__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.prepared__amount {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.prepared__text {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.prepared__text:empty {
+  display: none; /* a payment without a note */
+}
+
+/* A link that looks like a button */
+.prepared__link {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  text-decoration: none;
+}

@@ -6,8 +6,9 @@ import '../src/i18n/i18n.js'; // main.jsx does this in the real app
 // How long findBy... waits for an element. The default, 1 second, is too short on a busy computer.
 configure({ asyncUtilTimeout: 5000 });
 
-// jsdom cannot scroll, and prints an error when the app asks for it.
+// jsdom cannot scroll: scrollTo prints an error, and scrollIntoView does not exist.
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
 
 // jsdom does not have these two functions of <dialog>, so we add simple ones.
 HTMLDialogElement.prototype.showModal = function () {

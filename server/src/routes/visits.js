@@ -1,15 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { pool, withTransaction } from '../db.js';
+import { withTransaction } from '../db.js';
 import { findChanges, logAudit } from '../audit.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { dateSchema, idSchema, moneySchema } from '../validation.js';
-
-const visitSchema = z.object({
-  visit_date: dateSchema,
-  treatment: z.string().trim().min(1).max(1000),
-  cost: moneySchema,
-});
+import { getPatientVisits } from '../patientData.js';
+import { idSchema, visitSchema } from '../validation.js';
 
 const updateSchema = visitSchema.partial(); // same rules, but every field may be left out
 
@@ -24,28 +19,12 @@ visitsRouter.get('/patients/:id/visits', requireAuth, async (req, res) => {
     return res.status(400).json({ error: 'Invalid patient id' });
   }
 
-  // Checked separately, because an empty list alone cannot tell us
-  // whether the patient has no visits or does not exist.
-  const found = await pool.query('SELECT id FROM patients WHERE id = $1 AND deleted_at IS NULL', [
-    patientId.data,
-  ]);
-  if (found.rowCount === 0) {
+  const visits = await getPatientVisits(patientId.data);
+  if (!visits) {
     return res.status(404).json({ error: 'Patient not found' });
   }
 
-  // Newest first. On the same day, the visit added last comes first.
-  const result = await pool.query(
-    `SELECT visits.id, visits.patient_id, visits.visit_date, visits.treatment, visits.cost,
-            visits.created_by, users.name AS created_by_name,
-            visits.created_at, visits.updated_at
-     FROM visits
-     JOIN users ON users.id = visits.created_by
-     WHERE visits.patient_id = $1 AND visits.deleted_at IS NULL
-     ORDER BY visits.visit_date DESC, visits.id DESC`,
-    [patientId.data],
-  );
-
-  res.json({ visits: result.rows });
+  res.json({ visits });
 });
 
 visitsRouter.post('/patients/:id/visits', requireAuth, async (req, res) => {

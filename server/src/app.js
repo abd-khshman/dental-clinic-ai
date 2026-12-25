@@ -1,6 +1,7 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { pool } from './db.js';
+import { assistantRouter } from './routes/assistant.js';
 import { auditLogRouter } from './routes/auditLog.js';
 import { authRouter } from './routes/auth.js';
 import { patientsRouter } from './routes/patients.js';
@@ -10,6 +11,9 @@ import { visitsRouter } from './routes/visits.js';
 // The app without a port: index.js starts it for real, and the tests start their own copy.
 export const app = express();
 
+// The assistant gets a whole conversation, which can be larger than the normal limit of 100kb.
+// This line must come first, because the next one would refuse the large body.
+app.use('/api/assistant', express.json({ limit: '1mb' }));
 app.use(express.json()); // parses JSON request bodies into req.body
 app.use(cookieParser()); // parses cookies into req.cookies
 app.use('/api/auth', authRouter);
@@ -19,6 +23,7 @@ app.use('/api', visitsRouter);
 app.use('/api', paymentsRouter);
 app.use('/api/patients', patientsRouter);
 app.use('/api/audit-log', auditLogRouter);
+app.use('/api/assistant', assistantRouter);
 
 // Checks that the server is running and can reach the database.
 app.get('/api/health', async (req, res) => {

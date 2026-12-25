@@ -31,6 +31,30 @@ export const translations = {
       noResults: 'لا توجد نتائج مطابقة',
       clearSearch: 'مسح البحث',
 
+      // Assistant page. The names in the examples are patients of the demo data.
+      assistant: 'المساعد',
+      you: 'أنت',
+      conversation: 'المحادثة',
+      newConversation: 'محادثة جديدة',
+      assistantIntro: 'اسأل عن مريض: رصيده، زياراته، دفعاته أو ملاحظاته الطبية.',
+      exampleBalance: 'كم رصيد وائل جرار؟',
+      exampleTreatment: 'ما آخر علاج لأحمد الطراونة؟',
+      examplePayments: 'ما هي دفعات كريم نصار؟',
+      yourQuestion: 'اكتب سؤالك',
+      send: 'إرسال',
+      assistantSearching: 'جارٍ البحث...',
+      assistantWarning: 'قد يخطئ المساعد، فتأكد من ملف المريض.',
+      assistantBusy: 'المساعد مشغول الآن. حاول مرة أخرى بعد قليل.',
+      conversationTooLong: 'المحادثة طويلة جداً. ابدأ محادثة جديدة.',
+
+      // A visit or payment that the assistant prepared
+      visit: 'زيارة',
+      patientWithFile: '{{name}}، ملف {{fileNumber}}',
+      notSavedYet: 'لم تُحفظ بعد',
+      saved: 'تم الحفظ',
+      reviewAndSave: 'مراجعة وحفظ',
+      openPatient: 'فتح ملف المريض',
+
       // Pager. The names inside {{ }} are replaced by the values given to t().
       pages: 'صفحات القائمة',
       pageRange: '{{from}}–{{to}} من {{total}}',
@@ -156,6 +180,30 @@ export const translations = {
       searchHint: 'Name, phone or file number',
       noResults: 'No matching patients',
       clearSearch: 'Clear search',
+
+      // Assistant page. The names in the examples are patients of the demo data.
+      assistant: 'Assistant',
+      you: 'You',
+      conversation: 'Conversation',
+      newConversation: 'New conversation',
+      assistantIntro: 'Ask about a patient: their balance, visits, payments or medical notes.',
+      exampleBalance: 'What is the balance of وائل جرار?',
+      exampleTreatment: 'What was the last treatment of أحمد الطراونة?',
+      examplePayments: 'What are the payments of كريم نصار?',
+      yourQuestion: 'Type your question',
+      send: 'Send',
+      assistantSearching: 'Searching...',
+      assistantWarning: 'The assistant can make mistakes, so check the patient file.',
+      assistantBusy: 'The assistant is busy now. Try again in a moment.',
+      conversationTooLong: 'This conversation is too long. Start a new one.',
+
+      // A visit or payment that the assistant prepared
+      visit: 'Visit',
+      patientWithFile: '{{name}}, file {{fileNumber}}',
+      notSavedYet: 'Not saved yet',
+      saved: 'Saved',
+      reviewAndSave: 'Review and save',
+      openPatient: 'Open patient file',
 
       // Pager. The names inside {{ }} are replaced by the values given to t().
       pages: 'List pages',

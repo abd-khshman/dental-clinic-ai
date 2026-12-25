@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useOutletContext } from 'react-router';
+import { PreparedCard } from '../components/PreparedCard.jsx';
+import './AssistantPage.css';
+
+// Translation keys. The names in them are patients of the demo data.
+const EXAMPLES = ['exampleBalance', 'exampleTreatment', 'examplePayments'];
+
+// The user sees the questions, the answers, and what the assistant prepared. The other tool results,
+// and the replies in which the model only asks for a tool, are hidden.
+function isVisible(message) {
+  if (message.role === 'user') return true;
+  if (message.role === 'tool') return message.result.saved !== undefined; // only the prepare tools
+  return message.toolCalls.length === 0;
+}
+
+function ChatMessage({ role, text }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className={`chat__message chat__message--${role}`}>
+      {/* The colors show who wrote it, so screen readers need it as a text */}
+      <span className="sr-only">{t(role === 'user' ? 'you' : 'assistant')}</span>
+      {/* dir="auto": the text chooses its direction, because it can be in the other language */}
+      <p dir="auto">{text}</p>
+    </div>
+  );
+}
+
+export function AssistantPage() {
+  const { t } = useTranslation();
+  // From AppLayout, which gives it to <Outlet />.
+  const {
+    messages,
+    question,
+    errorKey,
+    isWaiting,
+    ask,
+    markSaved,
+    startNew,
+    onSessionExpired,
+  } = useOutletContext();
+  const [text, setText] = useState(''); // what the user is typing
+  const endRef = useRef(null);
+  const isEmpty = messages.length === 0 && question === null;
+
+  // Goes down to the newest message, also when the user comes back from another page.
+  useEffect(() => {
+    if (!isEmpty) endRef.current.scrollIntoView({ block: 'end' });
+  }, [isEmpty, messages, question, errorKey]);
+
+  function handleSubmit(event) {
+    event.preventDefault(); // stops the browser from reloading the page
+    if (isWaiting || !text.trim()) return;
+
+    ask(text.trim());
+    setText('');
+  }
+
+  // Enter sends the question, and Shift+Enter adds a line, as the textarea does by itself.
+  function handleKeyDown(event) {
+    if (event.key === 'Enter' && !event.shiftKey) handleSubmit(event);
+  }
+
+  return (
+    <>
+      <div className="chat-header">
+        <h1 className="page-title">{t('assistant')}</h1>
+        {!isEmpty && (
+          <button className="btn" type="button" onClick={startNew} disabled={isWaiting}>
+            {t('newConversation')}
+          </button>
+        )}
+      </div>
+
+      {isEmpty && (
+        <div className="chat-intro">
+          <p>{t('assistantIntro')}</p>
+          {EXAMPLES.map((key) => (
+            <button className="btn" type="button" key={key} onClick={() => ask(t(key))}>
+              {t(key)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* role="log": screen readers read each new message when it appears */}
+      <div className="chat" role="log" aria-label={t('conversation')}>
+        {/* The index is a safe key here, because messages are only added at the end */}
+        {messages.filter(isVisible).map((message, index) =>
+          message.role === 'tool' ? (
+            <PreparedCard
+              key={index}
+              result={message.result}
+              onSaved={(savedRecord) => markSaved(message.callId, savedRecord)}
+              onSessionExpired={onSessionExpired}
+            />
+          ) : (
+            <ChatMessage key={index} role={message.role} text={message.text} />
+          ),
+        )}
+        {question !== null && <ChatMessage role="user" text={question} />}
+        {isWaiting && <p className="chat__waiting">{t('assistantSearching')}</p>}
+      </div>
+
+      {errorKey && (
+        <div className="chat-error">
+          <p className="alert" role="alert">
+            {t(errorKey)}
+          </p>
+          <button className="btn" type="button" onClick={() => ask(question)}>
+            {t('retry')}
+          </button>
+        </div>
+      )}
+
+      <form className="chat-form" onSubmit={handleSubmit}>
+        {/* maxLength: the limit of the API */}
+        <textarea
+          className="input"
+          aria-label={t('yourQuestion')}
+          placeholder={t('yourQuestion')}
+          rows={2}
+          maxLength={2000}
+          dir="auto"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={handleKeyDown}
+        />
+        <button className="btn btn--primary" type="submit" disabled={isWaiting}>
+          {t('send')}
+        </button>
+      </form>
+      <p className="chat-warning" ref={endRef}>
+        {t('assistantWarning')}
+      </p>
+    </>
+  );
+}

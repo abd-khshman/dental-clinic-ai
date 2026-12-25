@@ -28,16 +28,26 @@ function findErrors(values) {
 }
 
 // What the form shows before the user types. The names are the ones the API uses.
-function getStartValues(visit) {
-  if (!visit) return { visit_date: getClinicToday(), treatment: '', cost: '' };
+function getStartValues(visit, preparedValues) {
+  if (!visit) return { visit_date: getClinicToday(), treatment: '', cost: '', ...preparedValues };
   return { visit_date: visit.visit_date, treatment: visit.treatment, cost: visit.cost };
 }
 
 // Edits the given visit, or adds a new one to the patient if there is no visit.
-// onSaved receives nothing: the page asks the API for the new visits and balance.
-export function VisitForm({ patientId, visit, onSaved, onClose, onSessionExpired }) {
+// The assistant page also gives preparedValues, what a new visit starts with, and patient, whose name
+// is shown in the form. The patient page needs neither.
+// onSaved receives the saved visit from the API.
+export function VisitForm({
+  patientId,
+  visit,
+  patient,
+  preparedValues,
+  onSaved,
+  onClose,
+  onSessionExpired,
+}) {
   const { t } = useTranslation();
-  const startValues = getStartValues(visit);
+  const startValues = getStartValues(visit, preparedValues);
   const [values, setValues] = useState(startValues);
   const [errors, setErrors] = useState({}); // one for each wrong field, shown under it
   const [formError, setFormError] = useState(''); // a problem with the whole form, shown above it
@@ -68,9 +78,10 @@ export function VisitForm({ patientId, visit, onSaved, onClose, onSessionExpired
 
     setIsSending(true);
     try {
-      if (visit) await sendRequest('PATCH', `/visits/${visit.id}`, changes);
-      else await sendRequest('POST', `/patients/${patientId}/visits`, newValues);
-      onSaved();
+      const data = visit
+        ? await sendRequest('PATCH', `/visits/${visit.id}`, changes)
+        : await sendRequest('POST', `/patients/${patientId}/visits`, newValues);
+      onSaved(data.visit);
       dialog.close(); // this also runs onClose
     } catch (error) {
       if (error.status === 401) return onSessionExpired();
@@ -87,6 +98,12 @@ export function VisitForm({ patientId, visit, onSaved, onClose, onSessionExpired
         {formError && (
           <p className="alert" role="alert">
             {t(formError)}
+          </p>
+        )}
+
+        {patient && (
+          <p className="dialog__patient">
+            {t('patientWithFile', { name: patient.full_name, fileNumber: patient.file_number })}
           </p>
         )}
 

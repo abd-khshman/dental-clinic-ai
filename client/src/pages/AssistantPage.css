@@ -1,0 +1,73 @@
+.chat-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* Shown before the first question, with the example questions */
+.chat-intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.chat-intro p {
+  flex-basis: 100%; /* the text takes the whole first line */
+}
+
+.chat {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+
+.chat__message {
+  max-inline-size: min(85%, 640px);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  white-space: pre-line; /* keeps the lines of the text */
+  overflow-wrap: anywhere; /* a long word goes to a second line */
+}
+
+/* The questions are on one side, and the answers on the other */
+.chat__message--user {
+  justify-self: start;
+  border-color: transparent;
+  background: var(--sky);
+}
+
+.chat__message--assistant {
+  justify-self: end;
+}
+
+.chat__waiting {
+  justify-self: end;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.chat-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+}
+
+.chat-form {
+  display: grid;
+  grid-template-columns: 1fr auto; /* the text takes the rest of the row */
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.chat-warning {
+  margin-block-start: var(--space-2);
+  scroll-margin-block-end: calc(60px + var(--space-4)); /* 60px = the bottom menu of a phone */
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
