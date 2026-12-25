@@ -4,8 +4,9 @@ import { useOutletContext } from 'react-router';
 import { PreparedCard } from '../components/PreparedCard.jsx';
 import './AssistantPage.css';
 
-// Translation keys. The names in them are patients of the demo data.
-const EXAMPLES = ['exampleBalance', 'exampleTreatment', 'examplePayments'];
+// Translation keys. The names in them are patients of the demo data, and the last one is about the
+// clinic documents.
+const EXAMPLES = ['exampleBalance', 'exampleTreatment', 'examplePayments', 'exampleDocuments'];
 
 // The user sees the questions, the answers, and what the assistant prepared. The other tool results,
 // and the replies in which the model only asks for a tool, are hidden.

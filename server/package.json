@@ -8,6 +8,7 @@
     "start": "node --env-file=../.env src/index.js",
     "seed": "node --env-file=../.env db/seed.js",
     "seed:demo": "node --env-file=../.env db/demoData.js",
+    "seed:documents": "node --env-file=../.env db/seedDocuments.js",
     "test": "node --test --test-concurrency=1 --env-file=../.env \"tests/*.test.js\""
   },
   "dependencies": {

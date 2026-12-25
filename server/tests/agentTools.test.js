@@ -92,6 +92,13 @@ test('search_patients refuses an empty search, so the model cannot list all the 
   assert.ok(result.fields.search);
 });
 
+test('search_documents refuses an empty search', async () => {
+  const result = await runTool('search_documents', { search: '  ' });
+
+  assert.equal(result.error, 'Invalid arguments');
+  assert.ok(result.fields.search);
+});
+
 test('get_patient returns the details and the medical notes', async () => {
   assert.deepEqual(await runTool('get_patient', { patient_id: patient.id }), {
     id: patient.id,

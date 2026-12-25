@@ -117,6 +117,30 @@ test('an example question is sent when it is pressed, and the examples disappear
   expect(screen.queryByRole('button', { name: 'ما هي دفعات كريم نصار؟' })).toBeNull();
 });
 
+test('the example about the clinic shows the answer, and hides the sections that were found', async () => {
+  const sections = [{ document: 'قائمة الأسعار', section: 'التنظيف', content: 'النص الأصلي' }];
+  await openAssistant({
+    status: 200,
+    body: {
+      messages: [
+        {
+          role: 'assistant',
+          text: '',
+          toolCalls: [{ id: 'c1', name: 'search_documents', arguments: { search: 'التنظيف' } }],
+          raw: [],
+        },
+        { role: 'tool', callId: 'c1', name: 'search_documents', result: { sections } },
+        { role: 'assistant', text: '25 ديناراً. قائمة الأسعار', toolCalls: [], raw: [] },
+      ],
+    },
+  });
+
+  await userEvent.click(screen.getByRole('button', { name: 'كم سعر تنظيف الأسنان؟' }));
+
+  await getChat().findByText('25 ديناراً. قائمة الأسعار');
+  expect(getChat().queryByText(/النص الأصلي/)).toBeNull();
+});
+
 test('while waiting, the question is shown and another one cannot be sent', async () => {
   const { fakeFetch } = await openAssistant('waiting');
 

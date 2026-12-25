@@ -1,6 +1,7 @@
 // The tools of the AI agent. The model can only ask for one of them, and runTool runs it here.
 
 import { z } from 'zod';
+import { searchDocuments } from '../documents.js';
 import {
   getPatient,
   getPatientBalance,
@@ -130,6 +131,26 @@ export const tools = [
     },
   },
   {
+    name: 'search_documents',
+    description:
+      'Searches the documents of the clinic by meaning: working hours, appointments, prices, payment rules, ' +
+      'instructions after a treatment, and staff procedures. It has nothing about a specific patient. ' +
+      'Returns the 4 nearest sections, even when none of them has the answer.',
+    parameters: {
+      type: 'object',
+      properties: {
+        search: { type: 'string', description: 'What to look for, in Arabic, like the documents' },
+      },
+      required: ['search'],
+    },
+    schema: z.object({ search: z.string().trim().min(1).max(500) }),
+    async run({ search }, { signal }) {
+      const sections = await searchDocuments(search, { signal });
+      // After reading Arabic sections, the model may forget the language of the question.
+      return { sections, note: 'Answer in the language of the question' };
+    },
+  },
+  {
     name: 'prepare_visit',
     description:
       'Prepares a new visit of one patient, for the user to review and save. It does not save anything.',
@@ -139,7 +160,12 @@ export const tools = [
         patient_id: PATIENT_ID,
         visit_date: { type: 'string', description: 'YYYY-MM-DD, today or earlier' },
         treatment: { type: 'string', description: 'What was done, in the words of the user' },
-        cost: { type: 'string', description: 'In JOD, as text with at most 3 decimals: "25.500"' },
+        cost: {
+          type: 'string',
+          description:
+            'In JOD, as text with at most 3 decimals: "25.500". Only a cost that the user said or agreed to, ' +
+            'never a price from search_documents that the user has not seen yet',
+        },
       },
       required: ['patient_id', 'visit_date', 'treatment', 'cost'],
     },
@@ -183,7 +209,8 @@ export const tools = [
 // Runs the tool that the model asked for, and always returns an object to send back to it.
 // A mistake of the model is returned as { error }, so it can try again or explain it to the user.
 // Other errors, such as a database that is down, are thrown, because the model cannot fix them.
-export async function runTool(name, args) {
+// signal: optional, an AbortSignal that can cancel a tool that sends a request to the internet
+export async function runTool(name, args, { signal } = {}) {
   const tool = tools.find((tool) => tool.name === name);
   if (!tool) return { error: `Unknown tool "${name}"` };
 
@@ -192,5 +219,5 @@ export async function runTool(name, args) {
     return { error: 'Invalid arguments', fields: z.flattenError(input.error).fieldErrors };
   }
 
-  return tool.run(input.data);
+  return tool.run(input.data, { signal });
 }

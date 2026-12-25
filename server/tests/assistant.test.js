@@ -1,6 +1,7 @@
 import { after, afterEach, before, beforeEach, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loginAs, request, startTestApp, stopTestApp } from './helpers.js';
+import { pool } from '../src/db.js';
 
 // The database and the tools are real, but Gemini is fake: nothing is sent to Google.
 
@@ -24,6 +25,8 @@ beforeEach(() => {
   process.env.LLM_PROVIDER = 'gemini';
   process.env.GEMINI_API_KEY = 'fake-key';
   process.env.GEMINI_MODEL = 'fake-model';
+  process.env.EMBEDDING_PROVIDER = 'gemini';
+  process.env.GEMINI_EMBEDDING_MODEL = 'fake-embedding-model';
 });
 afterEach(() => mock.restoreAll());
 
@@ -44,7 +47,8 @@ async function createPatient(fileNumber, fullName, cost) {
 }
 
 // Gemini gives these answers, one for each request. The last one is repeated.
-// Each answer is a list of steps, or a function that returns a Response or throws.
+// Each answer is a list of steps, or a function that gets the options of fetch, and returns a
+// Response or throws.
 // Returns the bodies that were sent to Gemini.
 function fakeGemini(...answers) {
   const bodies = [];
@@ -54,7 +58,7 @@ function fakeGemini(...answers) {
 
     const answer = answers[Math.min(bodies.length, answers.length - 1)];
     bodies.push(JSON.parse(options.body));
-    if (typeof answer === 'function') return answer();
+    if (typeof answer === 'function') return answer(options);
     return Response.json({ status: 'completed', steps: answer });
   });
   return bodies;
@@ -115,7 +119,7 @@ test('runs the tools until the model answers, for both roles', async () => {
     assert.equal(bodies.length, 3);
     for (const body of bodies) {
       assert.match(body.system_instruction, /dental clinic/);
-      assert.equal(body.tools.length, 7);
+      assert.equal(body.tools.length, 8);
     }
     assert.deepEqual(
       bodies[2].input.map((step) => step.type),
@@ -206,6 +210,102 @@ test('a prepared payment is returned to the browser, and is not saved', async ()
 
   const path = `/api/patients/${ahmad.id}/payments`;
   assert.deepEqual((await request('GET', path, { cookie: secretary })).body.payments, []);
+});
+
+// The answer of Gemini to a request for one embedding.
+function embedding() {
+  return Response.json({ embeddings: [{ values: Array(768).fill(1) }] });
+}
+
+test('a question about the clinic is answered from its documents', async () => {
+  await pool.query(
+    `INSERT INTO document_chunks (document, section, content, embedding)
+     VALUES ('الأسعار', 'التنظيف', 'تنظيف: 25 ديناراً', $1)`,
+    [JSON.stringify(Array(768).fill(1))],
+  );
+  const bodies = fakeGemini(
+    [call('c1', 'search_documents', { search: 'سعر التنظيف' })],
+    embedding,
+    [answer('25 ديناراً (الأسعار)')],
+  );
+
+  const response = await ask([{ role: 'user', text: 'كم سعر التنظيف؟' }]);
+
+  assert.equal(response.status, 200);
+  assert.match(bodies[1].requests[0].content.parts[0].text, /سعر التنظيف/);
+  assert.deepEqual(getSentResults(bodies[2]), [
+    {
+      callId: 'c1',
+      sections: [{ document: 'الأسعار', section: 'التنظيف', content: 'تنظيف: 25 ديناراً' }],
+      note: 'Answer in the language of the question',
+    },
+  ]);
+});
+
+test('after a search in the documents, nothing is prepared until the user answers', async () => {
+  const visit = {
+    patient_id: Number(ahmad.id),
+    visit_date: '2026-01-15',
+    treatment: 'Cleaning',
+    cost: '25',
+  };
+  const payment = {
+    patient_id: Number(ahmad.id),
+    type: 'payment',
+    amount: '25',
+    payment_date: '2026-01-15',
+  };
+  const bodies = fakeGemini(
+    [call('c1', 'search_documents', { search: 'سعر التنظيف' })],
+    embedding,
+    [call('c2', 'prepare_visit', visit), call('c3', 'prepare_payment', payment)],
+    [answer('The price is 25. Is it right?')],
+    [call('c4', 'prepare_visit', visit)], // the user said yes
+    [answer('Please review it')],
+  );
+  const question = { role: 'user', text: 'Add a cleaning for Ahmad' };
+
+  const first = await ask([question]);
+  const second = await ask([question, ...first.body.messages, { role: 'user', text: 'Yes' }]);
+
+  const [, refusedVisit, refusedPayment] = getSentResults(bodies[3]);
+  assert.match(refusedVisit.error, /Nothing was prepared/);
+  assert.match(refusedPayment.error, /Nothing was prepared/);
+  assert.equal(second.body.messages[1].result.visit.cost, '25.000');
+});
+
+test('returns 503 when the limit of the embeddings is reached', async () => {
+  mock.method(console, 'error', () => {});
+  mock.method(Math, 'random', () => -4); // makes every wait before a retry 0 ms
+  fakeGemini(
+    [call('c1', 'search_documents', { search: 'سعر التنظيف' })],
+    () => new Response('Too many requests', { status: 429 }),
+  );
+
+  assert.equal((await ask([QUESTION])).status, 503);
+});
+
+test('the 60 seconds of the question cancel the search in the documents too', async () => {
+  const question = new AbortController(); // takes the place of the 60 seconds
+  const realTimeout = AbortSignal.timeout;
+  mock.method(AbortSignal, 'timeout', (ms) =>
+    ms === 60000 ? question.signal : realTimeout.call(AbortSignal, ms),
+  );
+  let searchSignal;
+  fakeGemini(
+    [call('c1', 'search_documents', { search: 'سعر التنظيف' })],
+    (options) => {
+      searchSignal = options.signal;
+      return embedding();
+    },
+    [answer('Hi')],
+  );
+
+  assert.equal((await ask([QUESTION])).status, 200);
+
+  assert.equal(searchSignal.aborted, false);
+  question.abort();
+  assert.equal(searchSignal.aborted, true);
 });
 
 test('tool calls sent by the browser are never run', async () => {
