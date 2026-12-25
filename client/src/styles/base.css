@@ -157,6 +157,12 @@ input {
   background: var(--sky);
 }
 
+.icon-btn:disabled {
+  opacity: 0.35;
+  background: transparent; /* no color under the mouse */
+  cursor: default;
+}
+
 /* 5. Form field: a label, an input, and an error message */
 .field {
   display: grid;

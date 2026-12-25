@@ -1,6 +1,8 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useNavigate } from 'react-router';
 import { describe, expect, test } from 'vitest';
+import { App } from '../src/App.jsx';
 import { fakeApi } from './helpers.js';
 import { renderApp } from './renderApp.jsx';
 
@@ -208,5 +210,169 @@ describe('search', () => {
     });
 
     expect(screen.queryByRole('heading', { name: 'سارة خالد' })).toBeNull();
+  });
+});
+
+describe('pages', () => {
+  // One page of a long list. The name of the patient says which page it is.
+  function pageOf(page, total) {
+    const patients = [buildPatient({ id: String(page), full_name: `مريض من صفحة ${page}` })];
+    return { status: 200, body: { patients, total, page, pageSize: 24 } };
+  }
+
+  function clickButton(name) {
+    return userEvent.click(screen.getByRole('button', { name }));
+  }
+
+  // The numbers in the pager, with "…" where some are missing.
+  function readPager() {
+    const pager = screen.getByRole('navigation', { name: 'صفحات القائمة' });
+    return pager.textContent;
+  }
+
+  test('the next and previous buttons open the other pages', async () => {
+    openWithAnswers('/patients', {
+      'GET /api/patients': pageOf(1, 30),
+      'GET /api/patients?page=2': pageOf(2, 30),
+    });
+    await findCard('مريض من صفحة 1');
+    screen.getByText('1–24 من 30');
+    expect(screen.getByRole('button', { name: 'الصفحة السابقة' }).disabled).toBe(true);
+
+    await clickButton('الصفحة التالية');
+    await findCard('مريض من صفحة 2');
+    screen.getByText('25–30 من 30');
+    expect(screen.getByRole('button', { name: 'الصفحة التالية' }).disabled).toBe(true);
+
+    await clickButton('الصفحة السابقة');
+    await findCard('مريض من صفحة 1');
+  });
+
+  test('a page number keeps the search, and moves the focus to the title', async () => {
+    openWithAnswers('/patients?search=omar', {
+      'GET /api/patients?search=omar': pageOf(1, 60),
+      'GET /api/patients?search=omar&page=3': pageOf(3, 60),
+    });
+    await findCard('مريض من صفحة 1');
+
+    await clickButton('صفحة 3');
+
+    await findCard('مريض من صفحة 3');
+    expect(screen.getByRole('button', { name: 'صفحة 3' }).getAttribute('aria-current')).toBe('page');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'المرضى' }));
+  });
+
+  test('a new search starts at page 1', async () => {
+    openWithAnswers('/patients?page=2', {
+      'GET /api/patients?page=2': pageOf(2, 30),
+      'GET /api/patients?search=omar': listOf(buildPatient({ full_name: 'عمر قاسم' })),
+    });
+    await findCard('مريض من صفحة 2');
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'omar' } });
+
+    await findCard('عمر قاسم');
+  });
+
+  test.each([
+    [1, 7, '1234567'],
+    [1, 21, '12…21'],
+    [5, 21, '1…456…21'],
+    [21, 21, '1…2021'],
+  ])('page %i of %i shows %s', async (page, pageCount, expected) => {
+    const query = page === 1 ? '' : `?page=${page}`;
+    openWithAnswers(`/patients${query}`, {
+      [`GET /api/patients${query}`]: pageOf(page, pageCount * 24),
+    });
+    await findCard(`مريض من صفحة ${page}`);
+
+    expect(readPager()).toBe(expected);
+  });
+
+  test('one page shows the count without buttons', async () => {
+    openPatientsPage(listOf(buildPatient()));
+    await findCard('سارة خالد');
+
+    screen.getByText('1–1 من 1');
+    expect(screen.queryByRole('navigation', { name: 'صفحات القائمة' })).toBeNull();
+  });
+
+  test('a page after the last one opens the last page', async () => {
+    openWithAnswers('/patients?page=99', {
+      'GET /api/patients?page=99': {
+        status: 200,
+        body: { patients: [], total: 30, page: 99, pageSize: 24 },
+      },
+      'GET /api/patients?page=2': pageOf(2, 30),
+    });
+
+    await findCard('مريض من صفحة 2');
+  });
+
+  test.each(['abc', '0', '-1', '1.5'])('page=%s in the URL opens page 1', async (page) => {
+    openWithAnswers(`/patients?page=${page}`, { 'GET /api/patients': pageOf(1, 30) });
+
+    await findCard('مريض من صفحة 1');
+  });
+});
+
+describe('back button', () => {
+  // The tests have no browser window, so this button does what the back button does.
+  function BackButton() {
+    const navigate = useNavigate();
+    return <button onClick={() => navigate(-1)}>back</button>;
+  }
+
+  function openWithBackButton(url, answers) {
+    fakeApi({ 'GET /api/auth/me': { status: 200, body: { user: DOCTOR } }, ...answers });
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <App />
+        <BackButton />
+      </MemoryRouter>,
+    );
+  }
+
+  const PAGE_1 = {
+    status: 200,
+    body: { patients: [buildPatient()], total: 30, page: 1, pageSize: 24 },
+  };
+  const PAGE_2 = {
+    status: 200,
+    body: {
+      patients: [buildPatient({ id: '2', full_name: 'عمر قاسم' })],
+      total: 30,
+      page: 2,
+      pageSize: 24,
+    },
+  };
+
+  test('returns to the page before', async () => {
+    openWithBackButton('/patients', {
+      'GET /api/patients': PAGE_1,
+      'GET /api/patients?page=2': PAGE_2,
+    });
+    await findCard('سارة خالد');
+    await userEvent.click(screen.getByRole('button', { name: 'صفحة 2' }));
+    await findCard('عمر قاسم');
+
+    await userEvent.click(screen.getByRole('button', { name: 'back' }));
+
+    await findCard('سارة خالد');
+  });
+
+  test('returns to a search, and writes it in the search box again', async () => {
+    openWithBackButton('/patients?search=omar', {
+      'GET /api/patients': PAGE_1,
+      'GET /api/patients?search=omar': listOf(buildPatient({ id: '2', full_name: 'عمر قاسم' })),
+    });
+    await findCard('عمر قاسم');
+    await userEvent.click(screen.getByRole('link', { name: 'المرضى' }));
+    await findCard('سارة خالد');
+
+    await userEvent.click(screen.getByRole('button', { name: 'back' }));
+
+    await findCard('عمر قاسم');
+    expect(screen.getByRole('searchbox').value).toBe('omar');
   });
 });

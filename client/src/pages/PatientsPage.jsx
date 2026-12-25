@@ -1,21 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { sendRequest } from '../api.js';
+import { Pager } from '../components/Pager.jsx';
 import { PatientCard, PatientCardSkeleton } from '../components/PatientCard.jsx';
 import { SearchBox } from '../components/SearchBox.jsx';
 import './PatientsPage.css';
+
+// The page number in the URL. Anything that is not a page number, such as "abc" or "0", means page 1.
+function readPage(text) {
+  const page = Number(text);
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+}
+
+// The part after "?", for both our URL and the API, because they use the same names.
+// Page 1 and an empty search are left out. URLSearchParams makes Arabic letters, spaces and & safe.
+function buildParams(search, page) {
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (page > 1) params.set('page', page);
+  return params;
+}
 
 // onSessionExpired is called when the 8 hours of the login have ended.
 export function PatientsPage({ onSessionExpired }) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams(); // the part of the URL after "?"
   const search = searchParams.get('search') ?? '';
+  const page = readPage(searchParams.get('page'));
 
   // The last answer of the API, with the search it belongs to. null = nothing loaded yet.
   const [result, setResult] = useState(null);
   const [hasError, setHasError] = useState(false);
   const [attempt, setAttempt] = useState(1); // "Try again" adds 1, which runs the effect again
+
+  const titleRef = useRef(null); // the <h1> on the page
 
   const isLoading = !result && !hasError;
 
@@ -25,10 +44,18 @@ export function PatientsPage({ onSessionExpired }) {
     async function loadPatients() {
       setHasError(false);
       try {
-        // URLSearchParams writes Arabic letters, spaces and & in a form that is safe in a URL.
-        const query = search ? `?${new URLSearchParams({ search })}` : '';
-        const data = await sendRequest('GET', `/patients${query}`);
-        if (isCurrent) setResult({ ...data, search });
+        const query = buildParams(search, page).toString();
+        const data = await sendRequest('GET', query ? `/patients?${query}` : '/patients');
+        if (!isCurrent) return;
+
+        // A page after the last one, for example from an old link. Changing the URL loads the last page.
+        const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
+        if (page > lastPage) {
+          setSearchParams(buildParams(search, lastPage), { replace: true });
+          return;
+        }
+
+        setResult({ ...data, search });
       } catch (error) {
         if (!isCurrent) return;
         if (error.status === 401) return onSessionExpired();
@@ -39,21 +66,35 @@ export function PatientsPage({ onSessionExpired }) {
 
     loadPatients();
 
-    // Runs when the search changes. An older answer may arrive after the newer one, so it is ignored.
+    // Runs when the search or the page changes. An older answer may arrive after the newer one, so it is ignored.
     return () => {
       isCurrent = false;
     };
-  }, [search, attempt]);
+  }, [search, page, attempt]);
 
-  // replace: the back button leaves the page, instead of going through every search.
+  // A new search always starts at page 1, because the old page may not exist in its results.
+  // replace: the back button does not go through every search.
   function handleSearch(newSearch) {
-    setSearchParams(newSearch ? { search: newSearch } : {}, { replace: true });
+    setSearchParams(buildParams(newSearch, 1), { replace: true });
+  }
+
+  // No replace here, so the back button returns to the page before.
+  function handlePageChange(newPage) {
+    if (newPage === page) return;
+
+    setSearchParams(buildParams(search, newPage));
+    window.scrollTo(0, 0);
+    // The pressed button is now far below, so the keyboard and screen readers start from the title.
+    titleRef.current.focus({ preventScroll: true });
   }
 
   return (
     <>
       <div className="patients-header">
-        <h1 className="page-title">{t('patients')}</h1>
+        {/* tabIndex -1: our code can focus it, but the Tab key skips it */}
+        <h1 className="page-title" ref={titleRef} tabIndex={-1}>
+          {t('patients')}
+        </h1>
         <SearchBox search={search} onSearch={handleSearch} />
       </div>
 
@@ -99,11 +140,20 @@ export function PatientsPage({ onSessionExpired }) {
       )}
 
       {result?.patients.length > 0 && (
-        <ul className="patients-grid">
-          {result.patients.map((patient) => (
-            <PatientCard key={patient.id} patient={patient} />
-          ))}
-        </ul>
+        <>
+          <ul className="patients-grid">
+            {result.patients.map((patient) => (
+              <PatientCard key={patient.id} patient={patient} />
+            ))}
+          </ul>
+          {/* result.page, not page: the number always matches the cards on the screen */}
+          <Pager
+            page={result.page}
+            pageSize={result.pageSize}
+            total={result.total}
+            onPageChange={handlePageChange}
+          />
+        </>
       )}
     </>
   );

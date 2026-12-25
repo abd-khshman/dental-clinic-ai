@@ -1,0 +1,30 @@
+/* The count on one side, and the buttons on the other. On a phone they are above each other. */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-start: var(--space-7);
+  font-size: var(--text-sm);
+}
+
+.pager__info {
+  color: var(--ink-muted);
+}
+
+.pager__buttons {
+  display: flex;
+  flex-wrap: wrap; /* many numbers on a small phone go to a second line */
+  align-items: center;
+}
+
+/* The page that is open now */
+.pager__page[aria-current] {
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.pager__gap {
+  color: var(--ink-muted);
+}

@@ -31,6 +31,13 @@ export const translations = {
       noResults: 'لا توجد نتائج مطابقة',
       clearSearch: 'مسح البحث',
 
+      // Pager. The names inside {{ }} are replaced by the values given to t().
+      pages: 'صفحات القائمة',
+      pageRange: '{{from}}–{{to}} من {{total}}',
+      previousPage: 'الصفحة السابقة',
+      nextPage: 'الصفحة التالية',
+      pageNumber: 'صفحة {{number}}',
+
       // Patient card
       file: 'ملف',
       lastVisit: 'آخر زيارة',
@@ -78,6 +85,13 @@ export const translations = {
       searchHint: 'Name, phone or file number',
       noResults: 'No matching patients',
       clearSearch: 'Clear search',
+
+      // Pager. The names inside {{ }} are replaced by the values given to t().
+      pages: 'List pages',
+      pageRange: '{{from}}–{{to}} of {{total}}',
+      previousPage: 'Previous page',
+      nextPage: 'Next page',
+      pageNumber: 'Page {{number}}',
 
       // Patient card
       file: 'File',

@@ -18,6 +18,8 @@ const DRAWINGS = {
     </>
   ),
   logout: <path d="M10 4.5H5v15h5M9.5 12H20M16.5 8.5 20 12l-3.5 3.5" />,
+  previous: <path d="M14.5 5.5 8 12l6.5 6.5" />,
+  next: <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
 };
 
 // isDirectional: the icon points to a side, so it is mirrored in Arabic.

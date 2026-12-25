@@ -10,12 +10,15 @@ export function SearchBox({ search, onSearch }) {
   const { t } = useTranslation();
   const [text, setText] = useState(search); // changes with every key, before the search does
   const [previousSearch, setPreviousSearch] = useState(search);
+  const [sentSearch, setSentSearch] = useState(null); // sent by this box, and not back in "search" yet
 
-  // Empties the input when the search is cleared from outside, for example by "Clear search".
+  // Updates the input when the search changes from outside, for example by "Clear search" or the back
+  // button. A search that this box sent is skipped, because the user may have typed more letters since.
   // Not a useEffect: it would also run when the page opens, and could delete the first letters typed.
   if (search !== previousSearch) {
     setPreviousSearch(search);
-    if (search === '') setText('');
+    setSentSearch(null);
+    if (search !== sentSearch) setText(search);
   }
 
   // Every key changes the text, so the cleanup cancels the old timer and a new one starts.
@@ -24,7 +27,10 @@ export function SearchBox({ search, onSearch }) {
     const newSearch = text.trim();
     if (newSearch === search) return;
 
-    const timer = setTimeout(() => onSearch(newSearch), WAIT_MS);
+    const timer = setTimeout(() => {
+      setSentSearch(newSearch);
+      onSearch(newSearch);
+    }, WAIT_MS);
     return () => clearTimeout(timer);
   }, [text]);
 
