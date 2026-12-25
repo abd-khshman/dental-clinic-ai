@@ -9,6 +9,15 @@ configure({ asyncUtilTimeout: 5000 });
 // jsdom cannot scroll, and prints an error when the app asks for it.
 window.scrollTo = () => {};
 
+// jsdom does not have these two functions of <dialog>, so we add simple ones.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+  this.dispatchEvent(new Event('close')); // the browser does this too
+};
+
 // Every test starts in Arabic, even if the one before it changed the language.
 beforeEach(async () => {
   await i18next.changeLanguage('ar');

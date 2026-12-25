@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { sendRequest } from '../api.js';
+import { Icon } from '../components/Icon.jsx';
 import { Pager } from '../components/Pager.jsx';
 import { PatientCard, PatientCardSkeleton } from '../components/PatientCard.jsx';
+import { PatientForm } from '../components/PatientForm.jsx';
 import { SearchBox } from '../components/SearchBox.jsx';
 import './PatientsPage.css';
 
@@ -28,11 +30,15 @@ export function PatientsPage({ onSessionExpired }) {
   const [searchParams, setSearchParams] = useSearchParams(); // the part of the URL after "?"
   const search = searchParams.get('search') ?? '';
   const page = readPage(searchParams.get('page'));
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // The last answer of the API, with the search it belongs to. null = nothing loaded yet.
   const [result, setResult] = useState(null);
   const [hasError, setHasError] = useState(false);
   const [attempt, setAttempt] = useState(1); // "Try again" adds 1, which runs the effect again
+
+  const [isAdding, setIsAdding] = useState(false); // the "add patient" form is open
 
   const titleRef = useRef(null); // the <h1> on the page
 
@@ -88,6 +94,11 @@ export function PatientsPage({ onSessionExpired }) {
     titleRef.current.focus({ preventScroll: true });
   }
 
+  // state: "Back to patients" returns to the same search and page, as with a card.
+  function handleSaved(patient) {
+    navigate(`/patients/${patient.id}`, { state: { listSearch: location.search } });
+  }
+
   return (
     <>
       <div className="patients-header">
@@ -96,7 +107,23 @@ export function PatientsPage({ onSessionExpired }) {
           {t('patients')}
         </h1>
         <SearchBox search={search} onSearch={handleSearch} />
+        <button
+          className="btn btn--primary btn--with-icon"
+          type="button"
+          onClick={() => setIsAdding(true)}
+        >
+          <Icon name="plus" />
+          {t('addPatient')}
+        </button>
       </div>
+
+      {isAdding && (
+        <PatientForm
+          onSaved={handleSaved}
+          onClose={() => setIsAdding(false)}
+          onSessionExpired={onSessionExpired}
+        />
+      )}
 
       {isLoading && (
         <>

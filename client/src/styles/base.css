@@ -78,7 +78,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit; /* browsers give these their own font */
   color: inherit;
 }
@@ -88,7 +89,7 @@ input {
   outline-offset: 2px;
 }
 
-/* 3. Page title, with a short gold line under it */
+/* 3. Titles. The page title has a short gold line under it. */
 .page-title {
   font-size: var(--text-xl);
   font-weight: 600;
@@ -102,6 +103,14 @@ input {
   block-size: 2px;
   margin-block-start: var(--space-3);
   background: var(--gold);
+}
+
+/* The title of one part of a page, such as the visits of a patient */
+.section-title {
+  margin-block: var(--space-6) var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* 4. Button */
@@ -129,6 +138,14 @@ input {
 .btn--primary:hover {
   border-color: var(--ink);
   background: var(--ink);
+}
+
+/* A button with an icon beside its text */
+.btn--with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
 }
 
 .btn--quiet {
@@ -181,6 +198,10 @@ input {
   border: 1px solid var(--line-field);
   border-radius: var(--radius-sm);
   background: var(--surface);
+}
+
+textarea.input {
+  resize: vertical; /* the user can make it taller, but not wider than the form */
 }
 
 .input[aria-invalid='true'] {

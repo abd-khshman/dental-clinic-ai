@@ -49,10 +49,45 @@ export const translations = {
       credit: 'رصيد للمريض',
       settled: 'مسدّد',
 
+      // Patient page
+      backToPatients: 'رجوع إلى المرضى',
+      patientNotFound: 'المريض غير موجود، أو تم حذفه.',
+      medicalNotes: 'الملاحظات الطبية',
+      visitsTotal: 'مجموع الزيارات',
+      paymentsTotal: 'مجموع الدفعات',
+      refundsTotal: 'مجموع المرجع',
+
+      // Visits
+      visits: 'الزيارات',
+      noVisits: 'لا توجد زيارات مسجلة',
+      cost: 'التكلفة',
+      treatment: 'العلاج',
+      date: 'التاريخ',
+      addedBy: 'أضافها: {{name}}',
+
+      // Payments. The type names are the ones the API uses.
+      payments: 'الدفعات',
+      noPayments: 'لا توجد دفعات مسجلة',
+      payment: 'دفعة',
+      refund: 'مرجع',
+
       serverError: 'تعذّر الاتصال بالسيرفر. حاول مرة أخرى بعد قليل.',
+
+      // Forms
+      addPatient: 'إضافة مريض',
+      editPatient: 'تعديل البيانات',
+      editPatientTitle: 'تعديل بيانات المريض',
+      fileNumber: 'رقم الملف',
+      fullName: 'الاسم',
+      phoneOptional: 'الهاتف (اختياري)',
+      medicalNotesOptional: 'الملاحظات الطبية (اختياري)',
+      save: 'حفظ',
+      cancel: 'إلغاء',
 
       // Form errors
       requiredField: 'هذا الحقل مطلوب',
+      invalidPhone: 'اكتب رقماً من 10 خانات يبدأ بـ 07',
+      usedFileNumber: 'رقم الملف مستخدم لمريض آخر',
       invalidEmail: 'اكتب بريداً إلكترونياً صحيحاً',
     },
   },
@@ -104,10 +139,45 @@ export const translations = {
       credit: 'Patient credit',
       settled: 'Settled',
 
+      // Patient page
+      backToPatients: 'Back to patients',
+      patientNotFound: 'This patient does not exist, or was deleted.',
+      medicalNotes: 'Medical notes',
+      visitsTotal: 'Total visits',
+      paymentsTotal: 'Total payments',
+      refundsTotal: 'Total refunds',
+
+      // Visits
+      visits: 'Visits',
+      noVisits: 'No visits recorded',
+      cost: 'Cost',
+      treatment: 'Treatment',
+      date: 'Date',
+      addedBy: 'Added by: {{name}}',
+
+      // Payments. The type names are the ones the API uses.
+      payments: 'Payments',
+      noPayments: 'No payments recorded',
+      payment: 'Payment',
+      refund: 'Refund',
+
       serverError: 'Could not reach the server. Try again in a moment.',
+
+      // Forms
+      addPatient: 'Add patient',
+      editPatient: 'Edit details',
+      editPatientTitle: 'Edit patient details',
+      fileNumber: 'File number',
+      fullName: 'Name',
+      phoneOptional: 'Phone (optional)',
+      medicalNotesOptional: 'Medical notes (optional)',
+      save: 'Save',
+      cancel: 'Cancel',
 
       // Form errors
       requiredField: 'This field is required',
+      invalidPhone: 'Enter 10 digits that start with 07',
+      usedFileNumber: 'Another patient has this file number',
       invalidEmail: 'Enter a valid email address',
     },
   },

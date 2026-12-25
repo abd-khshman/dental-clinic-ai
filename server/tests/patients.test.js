@@ -104,6 +104,32 @@ describe('POST /api/patients', () => {
     assert.deepEqual(Object.keys(response.body.fields), ['file_number', 'full_name']);
   });
 
+  test('a phone with Arabic digits, spaces or dashes is saved in one form', async () => {
+    for (const phone of ['٠٧٩١٢٣٤٥٦٧', '079 123 4567', ' 079-123-4567 ']) {
+      const patient = await createPatient({ phone });
+      assert.equal(patient.phone, '0791234567', `phone: ${phone}`);
+    }
+  });
+
+  test('a wrong phone returns 400', async () => {
+    const wrongPhones = [
+      '079123456', // 9 digits
+      '07912345678', // 11 digits
+      '0691234567', // does not start with 07
+      '+962791234567',
+      '07912345ab',
+    ];
+
+    for (const phone of wrongPhones) {
+      const response = await request('POST', '/api/patients', {
+        cookie: secretary,
+        body: { file_number: 'WRONG-PHONE', full_name: 'Must Not Be Saved', phone },
+      });
+      assert.equal(response.status, 400, `phone: ${phone}`);
+      assert.deepEqual(Object.keys(response.body.fields), ['phone']);
+    }
+  });
+
   test('if the audit row fails, the patient is not saved either', async (t) => {
     t.mock.method(console, 'error', () => {}); // hide the expected error message
     // A valid token for a user who does not exist, so the audit row is refused.
@@ -162,12 +188,12 @@ describe('GET /api/patients', () => {
 
   test('search treats Arabic and Latin digits as the same', async () => {
     const latin = await createPatient({ file_number: 'DIGIT-2468', phone: '0771357924' });
-    const arabic = await createPatient({ phone: '٠٧٧٩٦٤٢٥٣١' });
+    const arabic = await createPatient({ file_number: 'رقم-٩٦٤٢' });
 
     const cases = [
       ['٠٧٧١٣٥', latin], // Arabic digits find a phone saved in Latin digits
-      ['0779642', arabic], // and the other way around
-      ['٢٤٦٨', latin], // file number
+      ['٢٤٦٨', latin], // the same for a file number
+      ['9642', arabic], // Latin digits find a file number saved in Arabic digits
     ];
     for (const [search, patient] of cases) {
       const { patients } = await searchPatients(search);
@@ -273,10 +299,24 @@ describe('PATCH /api/patients/:id', () => {
   test('sending the same value writes no audit row', async () => {
     const patient = await createPatient({ phone: '0790000000' });
 
-    const response = await editPatient(patient.id, { phone: '0790000000' });
+    // The second one is the same number, written in another way.
+    for (const phone of ['0790000000', '079 000 0000']) {
+      const response = await editPatient(patient.id, { phone });
+      assert.equal(response.status, 200);
+    }
 
-    assert.equal(response.status, 200);
     assert.equal((await getAuditRows(patient.id)).length, 1); // only the "create" row
+  });
+
+  test('an empty phone clears the saved one', async () => {
+    for (const phone of ['', null]) {
+      const patient = await createPatient({ phone: '0790000000' });
+
+      const response = await editPatient(patient.id, { phone });
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.patient.phone, null);
+    }
   });
 
   test('a used file number returns 409', async () => {
@@ -292,7 +332,7 @@ describe('PATCH /api/patients/:id', () => {
     const patient = await createPatient();
 
     // deleted_at is not an editable field, so that body has nothing to update.
-    for (const body of [{}, { full_name: '' }, { deleted_at: null }]) {
+    for (const body of [{}, { full_name: '' }, { phone: '123' }, { deleted_at: null }]) {
       const response = await editPatient(patient.id, body);
       assert.equal(response.status, 400, `body: ${JSON.stringify(body)}`);
     }
@@ -329,7 +369,7 @@ describe('DELETE /api/patients/:id', () => {
 
     const path = `/api/patients/${patient.id}`;
     assert.equal((await request('GET', path, { cookie: doctor })).status, 404);
-    const edit = await request('PATCH', path, { cookie: doctor, body: { phone: '1' } });
+    const edit = await request('PATCH', path, { cookie: doctor, body: { full_name: 'New Name' } });
     assert.equal(edit.status, 404);
     assert.equal((await searchPatients('Deleted Person')).total, 0);
 

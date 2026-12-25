@@ -7,10 +7,24 @@ import { idSchema } from '../validation.js';
 
 const UNIQUE_VIOLATION = '23505'; // PostgreSQL error code
 
+// "٠٧٩ ١٢٣-٤٥٦٧" -> "0791234567", so every phone is saved in the same form.
+function cleanPhone(phone) {
+  return phone
+    // Each digit is replaced by its position in this text: ٧ is at position 7.
+    .replace(/[٠-٩]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+    .replace(/[\s-]/g, ''); // spaces and dashes
+}
+
+// The phone is cleaned first, and then pipe() checks the clean one.
+const phoneSchema = z
+  .string()
+  .transform(cleanPhone)
+  .pipe(z.string().regex(/^(07\d{8})?$/, 'Must be 07 and 8 more digits')); // ? = may be empty
+
 const patientSchema = z.object({
   file_number: z.string().trim().min(1).max(50),
   full_name: z.string().trim().min(1).max(200),
-  phone: z.string().trim().max(30).nullish(), // nullish = may be missing or null
+  phone: phoneSchema.nullish(), // nullish = may be missing or null
   medical_notes: z.string().trim().max(5000).nullish(),
 });
 

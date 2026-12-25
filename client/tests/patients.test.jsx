@@ -93,6 +93,43 @@ describe('patient card', () => {
   });
 });
 
+describe('opening a patient', () => {
+  const OMAR = buildPatient({ id: '7', full_name: 'عمر قاسم' });
+
+  test('the card opens the patient page, and "back" returns to the same search and page', async () => {
+    const listAnswer = {
+      status: 200,
+      body: { patients: [OMAR], total: 30, page: 2, pageSize: 24 },
+    };
+    openWithAnswers('/patients?search=omar&page=2', {
+      'GET /api/patients?search=omar&page=2': listAnswer,
+      'GET /api/patients/7': {
+        status: 200,
+        body: { patient: { ...OMAR, medical_notes: null } },
+      },
+      'GET /api/patients/7/balance': {
+        status: 200,
+        body: {
+          balance: '25.500',
+          visits_total: '25.500',
+          payments_total: '0.000',
+          refunds_total: '0.000',
+        },
+      },
+      'GET /api/patients/7/visits': { status: 200, body: { visits: [] } },
+      'GET /api/patients/7/payments': { status: 200, body: { payments: [] } },
+    });
+
+    await userEvent.click(await screen.findByRole('link', { name: 'عمر قاسم' }));
+    await screen.findByRole('heading', { name: 'عمر قاسم', level: 1 });
+
+    await userEvent.click(screen.getByRole('link', { name: 'رجوع إلى المرضى' }));
+    await findCard('عمر قاسم');
+    expect(screen.getByRole('searchbox').value).toBe('omar');
+    screen.getByText('25–30 من 30'); // page 2
+  });
+});
+
 describe('patients page', () => {
   test('shows a loading message while waiting for the patients', async () => {
     openPatientsPage('waiting');

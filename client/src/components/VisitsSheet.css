@@ -1,0 +1,118 @@
+.visits-sheet {
+  padding: var(--space-4) var(--space-2) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Three columns, and the third is empty, so the name stays in the middle of the sheet */
+.visits-sheet__head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-block-end: var(--space-4);
+}
+
+.visits-sheet__head .emblem {
+  inline-size: 64px;
+  block-size: 64px;
+  margin: 0;
+}
+
+/* The emblem in the top bar is already drawn slowly. This one is printed on the paper. */
+.visits-sheet__head .emblem path {
+  animation: none;
+}
+
+.visits-sheet__clinic {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--blue);
+}
+
+/* The lines of the paper: dark between the columns, and lighter between the rows */
+.visits-table {
+  --rule: 2px solid rgb(22 24 29 / 0.82);
+
+  inline-size: 100%;
+  table-layout: fixed; /* the widths below are kept, even with a long text */
+  border-collapse: collapse; /* cells share one border instead of having two */
+  border: var(--rule);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.visits-table th,
+.visits-table td {
+  block-size: 44px; /* in a table this is the smallest height, so a long line can still grow */
+  padding: var(--space-1) var(--space-2);
+  border-inline: var(--rule);
+  border-block-end: 1px solid rgb(22 24 29 / 0.42);
+}
+
+.visits-table thead th {
+  border-block-end: var(--rule);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.visits-table tbody th {
+  font-weight: 400;
+}
+
+.visits-table__cost {
+  inline-size: 98px;
+  text-align: center;
+}
+
+.visits-table__date {
+  inline-size: 88px;
+  text-align: center;
+}
+
+.visits-table__treatment {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.visits-table__added-by {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.visits-table__empty {
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* All the lines of one visit are colored together */
+.visits-table__visit:hover {
+  background: var(--sky);
+}
+
+@media (min-width: 600px) {
+  .visits-sheet {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .visits-sheet__head {
+    margin-block-end: var(--space-5);
+  }
+
+  .visits-sheet__head .emblem {
+    inline-size: 84px;
+    block-size: 84px;
+  }
+
+  .visits-sheet__clinic {
+    font-size: var(--text-xl);
+  }
+
+  .visits-table__cost,
+  .visits-table__date {
+    inline-size: 20%;
+  }
+}

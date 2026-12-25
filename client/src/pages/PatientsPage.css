@@ -1,4 +1,4 @@
-/* The title and the search. On a phone they are above each other. */
+/* The title, the search and the add button. On a phone they are above each other. */
 .patients-header {
   display: grid;
   align-items: center;
@@ -35,7 +35,7 @@
 
 @media (min-width: 600px) {
   .patients-header {
-    grid-template-columns: auto 1fr; /* the search takes the rest of the row */
+    grid-template-columns: auto 1fr auto; /* the search takes the rest of the row */
   }
 
   .patients-grid {

@@ -1,0 +1,52 @@
+.payments-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.payment,
+.payments-empty {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.payments-empty {
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.payment__top {
+  display: flex;
+  flex-wrap: wrap; /* the badge goes to a second line beside a very large amount */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+}
+
+.payment__amount {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.payment__note {
+  overflow-wrap: anywhere;
+}
+
+/* A dashed line, like the part of a receipt that is torn off */
+.payment__added-by {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px dashed var(--folder-line);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* Medium screens: the payments are under the visits, so two receipts fit in each row */
+@media (min-width: 600px) and (max-width: 1159px) {
+  .payments-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

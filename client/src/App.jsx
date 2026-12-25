@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { sendRequest } from './api.js';
 import { AppLayout } from './components/AppLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { PatientPage } from './pages/PatientPage.jsx';
 import { PatientsPage } from './pages/PatientsPage.jsx';
 
 export function App() {
@@ -36,6 +37,10 @@ export function App() {
         <Route
           path="/patients"
           element={<PatientsPage onSessionExpired={() => setUser(null)} />}
+        />
+        <Route
+          path="/patients/:id"
+          element={<PatientPage onSessionExpired={() => setUser(null)} />}
         />
         {/* Any other URL. "replace" keeps the wrong URL out of the history, so the back button works */}
         <Route path="*" element={<Navigate to="/patients" replace />} />

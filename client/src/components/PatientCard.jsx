@@ -1,20 +1,15 @@
 import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router';
 import { formatDate, formatMoney } from '../format.js';
+import { AccountStatus } from './AccountStatus.jsx';
 import { Avatar } from './Avatar.jsx';
 import { Icon } from './Icon.jsx';
 import './PatientCard.css';
 
-// The balance is text, such as "25.500" or "-10.000". Returns a translation key.
-function getAccountStatus(balance) {
-  if (balance === '0.000') return 'settled';
-  if (balance.startsWith('-')) return 'credit'; // the clinic owes the patient
-  return 'due';
-}
-
 // One patient, drawn as a paper file with its number on the tab.
 export function PatientCard({ patient }) {
   const { t, i18n } = useTranslation();
-  const status = getAccountStatus(patient.balance);
+  const location = useLocation();
   const amount = patient.balance.replace('-', ''); // the status already says who owes whom
 
   return (
@@ -31,7 +26,17 @@ export function PatientCard({ patient }) {
           <div className="patient-card__head">
             <Avatar name={patient.full_name} />
             <div>
-              <h2 className="patient-card__name">{patient.full_name}</h2>
+              <h2 className="patient-card__name">
+                {/* state: the search and page of the list, such as "?search=omar&page=2", so the
+                    patient page can link back to the same place. It is not shown in the URL. */}
+                <Link
+                  className="patient-card__link"
+                  to={`/patients/${patient.id}`}
+                  state={{ listSearch: location.search }}
+                >
+                  {patient.full_name}
+                </Link>
+              </h2>
               {patient.phone && (
                 <p className="patient-card__phone">
                   <Icon name="phone" />
@@ -53,9 +58,7 @@ export function PatientCard({ patient }) {
             </Row>
             <Row label={t('balance')}>{formatMoney(amount, i18n.language)}</Row>
             <Row label={t('accountStatus')}>
-              <span className={status === 'due' ? 'badge badge--warning' : 'badge badge--success'}>
-                {t(status)}
-              </span>
+              <AccountStatus balance={patient.balance} />
             </Row>
           </dl>
         </div>

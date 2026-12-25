@@ -1,0 +1,49 @@
+/* Phone first: the balance, then the totals under it */
+.patient-balance {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.patient-balance__title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.patient-balance__main {
+  display: flex;
+  flex-wrap: wrap; /* the badge goes to a second line beside a very large amount */
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.patient-balance__amount {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.patient-balance__totals {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+}
+
+.patient-balance__totals dd {
+  font-weight: 500;
+}
+
+@media (min-width: 600px) {
+  .patient-balance__totals {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start; /* the totals stay close together, like one equation */
+  }
+}
+
+@media (min-width: 1160px) {
+  .patient-balance {
+    grid-template-columns: auto 1fr; /* the totals move beside the balance */
+    align-items: center;
+  }
+}
