@@ -58,10 +58,12 @@ export async function stopTestApp() {
 }
 
 // Sends a request, like Postman. Returns the status, the JSON body and the Set-Cookie header.
-export async function request(method, path, { cookie, body } = {}) {
+// forwardedFor: optional, the X-Forwarded-For header that a proxy would send
+export async function request(method, path, { cookie, body, forwardedFor } = {}) {
   const headers = {};
   if (cookie) headers.Cookie = cookie;
   if (body) headers['Content-Type'] = 'application/json';
+  if (forwardedFor) headers['X-Forwarded-For'] = forwardedFor;
 
   const response = await fetch(baseUrl + path, { method, headers, body: JSON.stringify(body) });
   const text = await response.text();

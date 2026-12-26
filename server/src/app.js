@@ -17,6 +17,11 @@ const CLIENT_FOLDER =
 // The app without a port: index.js starts it for real, and the tests start their own copy.
 export const app = express();
 
+// How many proxies of the hosting service each request passes through. Express then takes the
+// visitor's address (req.ip) from the X-Forwarded-For header, and the login limit counts by it.
+// 0 = no proxy, so the header is ignored. If the number is too high, visitors can fake their address.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
+
 // The assistant gets a whole conversation, which can be larger than the normal limit of 100kb.
 // This line must come first, because the next one would refuse the large body.
 app.use('/api/assistant', express.json({ limit: '1mb' }));
