@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { askAgent } from '../agent/agent.js';
+import { canUseAssistant } from '../country.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const MAX_MESSAGES = 100; // about 25 questions, because one question adds about 4 messages
@@ -36,6 +37,10 @@ assistantRouter.use(requireAuth);
 
 // The server does not save the conversation: the browser sends all of it with each question.
 assistantRouter.post('/', async (req, res) => {
+  if (!canUseAssistant(req.ip)) {
+    return res.status(403).json({ error: 'The assistant is not available in your country' });
+  }
+
   const input = conversationSchema.safeParse(req.body);
   if (!input.success) {
     return res.status(400).json({ error: 'Invalid conversation' });

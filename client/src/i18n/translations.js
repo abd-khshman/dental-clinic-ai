@@ -50,6 +50,8 @@ export const translations = {
       assistantSearching: 'جارٍ البحث...',
       assistantWarning: 'قد يخطئ المساعد، فتأكد من ملف المريض.',
       assistantBusy: 'المساعد مشغول الآن. حاول مرة أخرى بعد قليل.',
+      assistantNotInCountry:
+        'المساعد غير متاح في بلدك، بسبب شروط خدمة الذكاء الاصطناعي المجانية. باقي الموقع متاح لك.',
       conversationTooLong: 'المحادثة طويلة جداً. ابدأ محادثة جديدة.',
 
       // A visit or payment that the assistant prepared
@@ -208,6 +210,8 @@ export const translations = {
       assistantSearching: 'Searching...',
       assistantWarning: 'The assistant can make mistakes, so check the patient file.',
       assistantBusy: 'The assistant is busy now. Try again in a moment.',
+      assistantNotInCountry:
+        'The assistant is not available in your country, because of the terms of the free AI service. You can use the rest of the app.',
       conversationTooLong: 'This conversation is too long. Start a new one.',
 
       // A visit or payment that the assistant prepared

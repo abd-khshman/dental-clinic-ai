@@ -4,6 +4,7 @@ import { sendRequest } from './api.js';
 // Returns the translation key of the message for a failed question.
 function getErrorKey(status) {
   if (status === 503) return 'assistantBusy';
+  if (status === 403) return 'assistantNotInCountry';
   // The page checks the question itself, so these two mean that the conversation is too long.
   if (status === 400 || status === 413) return 'conversationTooLong';
   return 'serverError';

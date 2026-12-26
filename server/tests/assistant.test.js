@@ -72,8 +72,8 @@ function answer(text) {
   return { type: 'model_output', content: [{ type: 'text', text }] };
 }
 
-function ask(messages, cookie = secretary) {
-  return request('POST', '/api/assistant', { cookie, body: { messages } });
+function ask(messages, cookie = secretary, forwardedFor) {
+  return request('POST', '/api/assistant', { cookie, body: { messages }, forwardedFor });
 }
 
 const QUESTION = { role: 'user', text: 'كم رصيد أحمد؟' };
@@ -92,6 +92,39 @@ test('returns 401 without login, and Gemini is not asked', async () => {
 
   assert.equal(response.status, 401);
   assert.equal(bodies.length, 0);
+});
+
+// Real addresses of universities and companies, which rarely change their country.
+test('visitors from the EEA, the UK and Switzerland get 403, and Gemini is not asked', async () => {
+  const bodies = fakeGemini([answer('Hi')]);
+  const addresses = {
+    Germany: '193.99.144.80',
+    'Germany, IPv6': '2a02:2e0:3fe:1001::1',
+    Norway: '129.240.0.1',
+    'United Kingdom': '129.67.0.1',
+    Switzerland: '129.132.0.1',
+  };
+
+  for (const [name, address] of Object.entries(addresses)) {
+    assert.equal((await ask([QUESTION], secretary, address)).status, 403, name);
+  }
+  assert.equal(bodies.length, 0);
+
+  // Only the assistant is closed for them.
+  const patients = await request('GET', '/api/patients', {
+    cookie: secretary,
+    forwardedFor: addresses.Germany,
+  });
+  assert.equal(patients.status, 200);
+});
+
+test('visitors from other countries, or from an unknown one, can ask', async () => {
+  fakeGemini([answer('Hi')]);
+  const addresses = { Jordan: '212.118.0.1', 'United States': '8.8.8.8', unknown: '10.0.0.1' };
+
+  for (const [name, address] of Object.entries(addresses)) {
+    assert.equal((await ask([QUESTION], secretary, address)).status, 200, name);
+  }
 });
 
 test('runs the tools until the model answers, for both roles', async () => {
