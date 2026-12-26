@@ -109,12 +109,14 @@ test('an empty question is not sent', async () => {
 
 test('an example question is sent when it is pressed, and the examples disappear', async () => {
   const { fakeFetch } = await openAssistant(SUCCESS);
+  screen.getByRole('heading', { name: 'كيف أساعدك اليوم؟' });
 
   await userEvent.click(screen.getByRole('button', { name: 'كم رصيد وائل جرار؟' }));
 
   await getChat().findByText('رصيد أحمد 25.500');
   expect(getSentConversations(fakeFetch)[0][0].text).toBe('كم رصيد وائل جرار؟');
   expect(screen.queryByRole('button', { name: 'ما هي دفعات كريم نصار؟' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'كيف أساعدك اليوم؟' })).toBeNull();
 });
 
 test('the example about the clinic shows the answer, and hides the sections that were found', async () => {

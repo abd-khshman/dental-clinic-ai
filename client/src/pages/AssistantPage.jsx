@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router';
+import { Emblem } from '../components/Emblem.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { PreparedCard } from '../components/PreparedCard.jsx';
 import './AssistantPage.css';
 
-// Translation keys. The names in them are patients of the demo data, and the last one is about the
-// clinic documents.
-const EXAMPLES = ['exampleBalance', 'exampleTreatment', 'examplePayments', 'exampleDocuments'];
+// The questions on the empty page. key is a translation key. The names in the questions are patients
+// of the demo data, and the last one is about the clinic documents.
+const EXAMPLES = [
+  { key: 'exampleBalance', icon: 'users' },
+  { key: 'exampleTreatment', icon: 'users' },
+  { key: 'examplePayments', icon: 'users' },
+  { key: 'exampleDocuments', icon: 'search' },
+];
 
 // The user sees the questions, the answers, and what the assistant prepared. The other tool results,
 // and the replies in which the model only asks for a tool, are hidden.
@@ -57,13 +64,13 @@ export function AssistantPage() {
     onSessionExpired,
   } = useOutletContext();
   const [text, setText] = useState(''); // what the user is typing
-  const endRef = useRef(null);
+  const pageRef = useRef(null);
   const isEmpty = messages.length === 0 && question === null;
   const visibleMessages = messages.filter(isVisible);
 
   // Goes down to the newest message, also when the user comes back from another page.
   useEffect(() => {
-    if (!isEmpty) endRef.current.scrollIntoView({ block: 'end' });
+    if (!isEmpty) pageRef.current.scrollIntoView({ block: 'end' });
   }, [isEmpty, messages, question, errorKey]);
 
   function handleSubmit(event) {
@@ -80,7 +87,7 @@ export function AssistantPage() {
   }
 
   return (
-    <>
+    <div className="assistant" ref={pageRef}>
       <div className="chat-header">
         <h1 className="page-title">{t('assistant')}</h1>
         {!isEmpty && (
@@ -92,12 +99,17 @@ export function AssistantPage() {
 
       {isEmpty && (
         <div className="chat-intro">
-          <p>{t('assistantIntro')}</p>
-          {EXAMPLES.map((key) => (
-            <button className="btn" type="button" key={key} onClick={() => ask(t(key))}>
-              {t(key)}
-            </button>
-          ))}
+          <Emblem />
+          <h2 className="chat-intro__title">{t('assistantGreeting')}</h2>
+          <p className="chat-intro__text">{t('assistantIntro')}</p>
+          <div className="chat-intro__examples">
+            {EXAMPLES.map(({ key, icon }) => (
+              <button className="chat-example" type="button" key={key} onClick={() => ask(t(key))}>
+                <Icon name={icon} />
+                {t(key)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -132,26 +144,26 @@ export function AssistantPage() {
         </div>
       )}
 
-      <form className="chat-form" onSubmit={handleSubmit}>
-        {/* maxLength: the limit of the API */}
-        <textarea
-          className="input"
-          aria-label={t('yourQuestion')}
-          placeholder={t('yourQuestion')}
-          rows={2}
-          maxLength={2000}
-          dir="auto"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <button className="btn btn--primary" type="submit" disabled={isWaiting}>
-          {t('send')}
-        </button>
-      </form>
-      <p className="chat-warning" ref={endRef}>
-        {t('assistantWarning')}
-      </p>
-    </>
+      <div className="chat-bottom">
+        <form className="chat-form" onSubmit={handleSubmit}>
+          {/* maxLength: the limit of the API */}
+          <textarea
+            className="chat-form__text"
+            aria-label={t('yourQuestion')}
+            placeholder={t('yourQuestion')}
+            rows={1}
+            maxLength={2000}
+            dir="auto"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          <button className="btn btn--primary" type="submit" disabled={isWaiting}>
+            {t('send')}
+          </button>
+        </form>
+        <p className="chat-warning">{t('assistantWarning')}</p>
+      </div>
+    </div>
   );
 }

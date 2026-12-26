@@ -90,21 +90,32 @@ function findName() {
   return screen.findByRole('heading', { name: 'سارة خالد', level: 1 });
 }
 
+// What is written beside a title, on the lines above the table of visits.
+function getSheetField(title) {
+  return screen.getByText(title).nextElementSibling.textContent;
+}
+
 describe('patient details', () => {
   test('shows the name, file number, phone and medical notes', async () => {
     openPatientPage();
 
     await findName();
-    screen.getByText('A-105');
-    screen.getByText('0791234567');
-    screen.getByText('حساسية من البنسلين');
+    // Each one is at the top of the page, and on the sheet of visits.
+    expect(screen.getAllByText('A-105')).toHaveLength(2);
+    expect(screen.getAllByText('0791234567')).toHaveLength(2);
+    expect(screen.getAllByText('حساسية من البنسلين')).toHaveLength(2);
+    expect(getSheetField('رقم الملف')).toBe('A-105');
+    expect(getSheetField('اسم المريض')).toBe('سارة خالد');
+    expect(getSheetField('رقم الهاتف')).toBe('0791234567');
+    expect(getSheetField('الحالة الصحية')).toBe('حساسية من البنسلين');
   });
 
   test('a patient without a phone and medical notes still has a page', async () => {
     openPatientPage({ patient: patientAnswer({ phone: null, medical_notes: null }) });
 
     await findName();
-    screen.getByText('لا يوجد'); // the medical notes
+    expect(getSheetField('رقم الهاتف')).toBe('لا يوجد');
+    expect(getSheetField('الحالة الصحية')).toBe('لا يوجد');
   });
 
   test('the loading message disappears when the patient arrives', async () => {

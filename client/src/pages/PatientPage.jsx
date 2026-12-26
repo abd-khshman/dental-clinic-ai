@@ -177,6 +177,7 @@ export function PatientPage({ user, onSessionExpired }) {
           />
           <div className="patient-records">
             <VisitsSheet
+              patient={patient}
               visits={visits}
               onAdd={() => setIsAddingVisit(true)}
               onEdit={setEditedVisit}
@@ -302,7 +303,7 @@ function PatientHeader({ patient, totals, onEdit, onDelete }) {
               </button>
               {onDelete && (
                 <button
-                  className="btn btn--danger btn--with-icon"
+                  className="btn btn--danger-quiet btn--with-icon"
                   type="button"
                   onClick={onDelete}
                 >

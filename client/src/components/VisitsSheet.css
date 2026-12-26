@@ -31,6 +31,42 @@
   color: var(--blue);
 }
 
+/* The details of the patient, each one written on a line */
+.sheet-fields {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+  padding-inline: var(--space-2);
+}
+
+.sheet-fields__line {
+  display: flex;
+  align-items: flex-end; /* the title is beside the last line of a long text */
+  gap: var(--space-3);
+}
+
+.sheet-fields dt {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.sheet-fields dd {
+  flex: 1; /* the line takes the rest of the width */
+  min-inline-size: 0;
+  padding-inline: var(--space-3);
+  border-block-end: 1px solid rgb(22 24 29 / 0.82);
+  white-space: pre-line; /* keeps the lines of the medical notes */
+  overflow-wrap: anywhere;
+}
+
+.sheet-fields__number {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
 /* The lines of the paper: dark between the columns, and lighter between the rows */
 .visits-table {
   --rule: 2px solid rgb(22 24 29 / 0.82);
@@ -121,6 +157,10 @@
 
   .visits-sheet__clinic {
     font-size: var(--text-xl);
+  }
+
+  .sheet-fields {
+    margin-block-end: var(--space-6);
   }
 
   .visits-table__cost,

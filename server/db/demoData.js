@@ -2,37 +2,51 @@
 import { logAudit } from '../src/audit.js';
 import { pool, withTransaction } from '../src/db.js';
 
+// The example questions on the assistant page use three of these names:
+// وائل جرار, أحمد الطراونة and كريم نصار (client/src/i18n/translations.js).
 const NAMES = [
   'هيثم الزعبي',
-  'سامر حداد',
+  'سمر حداد',
   'نادر الخطيب',
-  'ليث عبيدات',
+  'لينا عبيدات',
   'عمر الرواشدة',
-  'داود قاسم',
+  'دانا قاسم',
   'يزن المومني',
-  'رائد الشريف',
+  'رغد الشريف',
   'كريم نصار',
-  'سيف بدران',
+  'سلمى بدران',
   'ماجد العبادي',
-  'تامر منصور',
+  'تالا منصور',
   'رامي سلامة',
-  'جهاد حمدان',
+  'جنى حمدان',
   'فادي عيسى',
   'أحمد الطراونة',
-  'زيد القضاة',
+  'زينة القضاة',
   'محمود صالح',
-  'خالد درويش',
+  'خلود درويش',
   'لؤي النجار',
-  'باسل عودة',
+  'بتول عودة',
   'شادي الفايز',
-  'طارق حجازي',
+  'تقى حجازي',
   'مهند عطية',
-  'أسامة مصطفى',
+  'أسيل مصطفى',
   'إياد الحسن',
-  'بلال شاهين',
+  'بيان شاهين',
   'حمزة العلي',
-  'معاذ الصمادي',
+  'مها الصمادي',
   'وائل جرار',
+];
+
+// The patients take these in turn. Half of them have nothing to note.
+const MEDICAL_NOTES = [
+  null,
+  'حساسية من اللاتكس',
+  null,
+  'سكري من النوع الثاني، ويتناول ميتفورمين',
+  null,
+  'حساسية من البنسلين',
+  null,
+  'ضغط دم مرتفع، ويتناول الأسبرين يومياً',
 ];
 
 // The patients take these in turn, so the list shows every kind of balance.
@@ -86,6 +100,7 @@ function buildPatient(index) {
     fileNumber: `DEMO-${number}`,
     fullName: NAMES[index],
     phone: index % 5 === 4 ? null : `0790000${number}`, // every fifth patient has no phone
+    medicalNotes: MEDICAL_NOTES[index % MEDICAL_NOTES.length],
     history: HISTORIES[index % HISTORIES.length],
   };
 }
@@ -115,11 +130,11 @@ async function addPatient(client, userId, patient) {
     client,
     userId,
     'patient',
-    `INSERT INTO patients (file_number, full_name, phone)
-     VALUES ($1, $2, $3)
+    `INSERT INTO patients (file_number, full_name, phone, medical_notes)
+     VALUES ($1, $2, $3, $4)
      ON CONFLICT (file_number) DO NOTHING
      RETURNING id`,
-    [patient.fileNumber, patient.fullName, patient.phone],
+    [patient.fileNumber, patient.fullName, patient.phone, patient.medicalNotes],
   );
   if (!patientId) return false;
 

@@ -1,3 +1,15 @@
+/* The page is at least as high as the screen, so the box for typing is always at the bottom.
+   64px = the top bar, and 60px = the bottom menu of a phone. */
+.assistant {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 760px; /* short lines are easier to read */
+  min-block-size: calc(100dvh - 64px - var(--space-5) - 60px);
+  margin-inline: auto;
+  margin-block-end: calc(var(--space-6) * -1); /* covers the empty space at the end of the layout */
+  scroll-margin-block-end: 60px;
+}
+
 .chat-header {
   display: flex;
   align-items: start;
@@ -7,14 +19,59 @@
 
 /* Shown before the first question, with the example questions */
 .chat-intro {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-start: var(--space-5);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-block: auto; /* in the middle of the free space */
+  padding-block: var(--space-5);
+  text-align: center;
 }
 
-.chat-intro p {
-  flex-basis: 100%; /* the text takes the whole first line */
+.chat-intro .emblem {
+  margin: 0;
+}
+
+.chat-intro__title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.chat-intro__text {
+  max-inline-size: 520px;
+  color: var(--ink-muted);
+  text-wrap: balance; /* lines of similar length */
+}
+
+.chat-intro__examples {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  margin-block-start: var(--space-4);
+}
+
+.chat-example {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chat-example:hover {
+  border-color: var(--blue);
+  background: var(--sky);
+}
+
+.chat-example .icon {
+  color: var(--blue);
 }
 
 .chat {
@@ -23,31 +80,40 @@
   margin-block: var(--space-5);
 }
 
+.chat:empty {
+  display: none; /* before the first question */
+}
+
 .chat__message {
   max-inline-size: min(85%, 640px);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   white-space: pre-line; /* keeps the lines of the text */
   overflow-wrap: anywhere; /* a long word goes to a second line */
 }
 
-/* The questions are on one side, and the answers on the other */
+/* The questions are on one side, and the answers on the other.
+   The corner beside the edge of the page is less round, like a speech bubble. */
 .chat__message--user {
   justify-self: start;
-  border-color: transparent;
-  background: var(--sky);
+  border-color: var(--blue);
+  border-end-start-radius: var(--space-1);
+  background: var(--blue);
+  color: var(--surface);
 }
 
 .chat__message--assistant {
   justify-self: end;
+  border-end-end-radius: var(--space-1);
 }
 
 .chat__waiting {
   justify-self: end;
   color: var(--ink-muted);
   font-size: var(--text-sm);
+  animation: skeleton-pulse 1.8s ease-in-out infinite; /* from base.css */
 }
 
 .chat-error {
@@ -58,16 +124,65 @@
   margin-block-end: var(--space-5);
 }
 
+/* Stays on the screen while the conversation scrolls behind it */
+.chat-bottom {
+  position: sticky;
+  inset-block-end: 60px;
+  margin-block-start: auto; /* goes to the bottom when the conversation is short */
+  padding-block: var(--space-2) var(--space-3);
+  background: var(--bg);
+}
+
+/* Looks like one field, with the button inside it */
 .chat-form {
-  display: grid;
-  grid-template-columns: 1fr auto; /* the text takes the rest of the row */
+  display: flex;
   align-items: end;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.chat-form:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue); /* a thicker border, without moving anything */
+}
+
+.chat-form__text {
+  flex: 1; /* takes the rest of the row */
+  min-inline-size: 0;
+  min-block-size: var(--tap);
+  max-block-size: 160px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  outline: none; /* the whole form shows the focus instead */
+  background: transparent;
+  resize: none;
+  field-sizing: content; /* grows with the text. A browser without it shows a scroll bar */
 }
 
 .chat-warning {
   margin-block-start: var(--space-2);
-  scroll-margin-block-end: calc(60px + var(--space-4)); /* 60px = the bottom menu of a phone */
   color: var(--ink-muted);
   font-size: var(--text-xs);
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .chat-intro__examples {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Wide screens: there is no bottom menu */
+@media (min-width: 900px) {
+  .assistant {
+    min-block-size: calc(100dvh - 64px - var(--space-6));
+    scroll-margin-block-end: 0;
+  }
+
+  .chat-bottom {
+    inset-block-end: 0;
+  }
 }

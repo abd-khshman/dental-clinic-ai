@@ -22,7 +22,7 @@ test('shows who is logged in', async () => {
   await openApp();
 
   screen.getByText('Test Secretary');
-  screen.getByText('سكرتيرة');
+  screen.getByText('سكرتير');
   screen.getByText('secretary@clinic.test');
 });
 

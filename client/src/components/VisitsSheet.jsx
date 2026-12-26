@@ -22,7 +22,7 @@ function splitTreatment(treatment) {
 // All the visits of the patient, on a lined sheet like the paper one at the clinic.
 // onEdit and onDelete receive the visit whose button was pressed.
 // Without onDelete there are no delete buttons, because only the doctor can delete.
-export function VisitsSheet({ visits, onAdd, onEdit, onDelete }) {
+export function VisitsSheet({ patient, visits, onAdd, onEdit, onDelete }) {
   const { t } = useTranslation();
 
   // The API returns the newest first, and the sheet starts with the oldest.
@@ -49,17 +49,25 @@ export function VisitsSheet({ visits, onAdd, onEdit, onDelete }) {
           <p className="visits-sheet__clinic">{t('clinicName')}</p>
         </div>
 
+        <dl className="sheet-fields">
+          <SheetField title={t('fileNumber')}>
+            <span className="sheet-fields__number" dir="ltr">
+              {patient.file_number}
+            </span>
+          </SheetField>
+          <SheetField title={t('patientName')}>{patient.full_name}</SheetField>
+          <SheetField title={t('phoneNumber')}>{patient.phone ?? t('none')}</SheetField>
+          <SheetField title={t('medicalStatus')}>{patient.medical_notes ?? t('none')}</SheetField>
+        </dl>
+
         {/* dir="rtl" in both languages, so the columns stay in the same places as on the paper */}
         <table className="visits-table" dir="rtl">
           <thead>
             <tr>
-              {/* These two have no title on the paper, so only screen readers get one */}
               <th className="visits-table__cost" scope="col">
-                <span className="sr-only">{t('cost')}</span>
+                {t('cost')}
               </th>
-              <th scope="col">
-                <span className="sr-only">{t('treatment')}</span>
-              </th>
+              <th scope="col">{t('treatment')}</th>
               <th className="visits-table__date" scope="col">
                 {t('date')}
               </th>
@@ -84,6 +92,19 @@ export function VisitsSheet({ visits, onAdd, onEdit, onDelete }) {
         </table>
       </div>
     </section>
+  );
+}
+
+// One line above the table: a title, and what is written on the line beside it.
+// bdi: the text chooses its own direction, but stays beside its title.
+function SheetField({ title, children }) {
+  return (
+    <div className="sheet-fields__line">
+      <dt>{title}</dt>
+      <dd>
+        <bdi>{children}</bdi>
+      </dd>
+    </div>
   );
 }
 

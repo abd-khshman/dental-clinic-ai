@@ -43,6 +43,7 @@
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
+  --radius-pill: 999px; /* larger than any height, so the ends are round */
   --shadow: 0 16px 48px rgb(22 24 29 / 0.16);
   --tap: 44px; /* smallest height that is easy to press with a finger */
 }
@@ -129,9 +130,9 @@ textarea {
 /* 4. Button */
 .btn {
   min-block-size: var(--tap);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-5);
   border: 1px solid var(--line-field);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -165,6 +166,16 @@ textarea {
   background: var(--ink);
 }
 
+/* Opens the delete message. It is quiet, so it does not take the attention from the rest of the page. */
+.btn--danger-quiet {
+  border-color: transparent;
+  color: var(--danger);
+}
+
+.btn--danger-quiet:hover {
+  background: var(--danger-soft);
+}
+
 /* A button with an icon beside its text */
 .btn--with-icon {
   display: inline-flex;
@@ -190,7 +201,7 @@ textarea {
   block-size: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
 }

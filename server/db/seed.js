@@ -1,4 +1,4 @@
-// Creates the first two staff accounts. Safe to run more than once.
+// Creates the first staff accounts, and the demo account. Safe to run more than once.
 import bcrypt from 'bcryptjs';
 import { pool } from '../src/db.js';
 
@@ -6,16 +6,23 @@ const BCRYPT_COST = 10;
 
 const users = [
   {
-    name: 'Test Doctor',
+    name: 'د. ليان العمري',
     email: 'doctor@clinic.test',
     role: 'doctor',
     password: process.env.SEED_DOCTOR_PASSWORD,
   },
   {
-    name: 'Test Secretary',
+    name: 'رنا حداد',
     email: 'secretary@clinic.test',
     role: 'secretary',
     password: process.env.SEED_SECRETARY_PASSWORD,
+  },
+  {
+    // For visitors. The password is public: the login page sends it (client/src/pages/LoginPage.jsx).
+    name: 'حساب تجريبي',
+    email: 'demo@clinic.test',
+    role: 'secretary',
+    password: 'try-the-clinic',
   },
 ];
 

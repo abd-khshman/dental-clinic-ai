@@ -14,12 +14,14 @@ export const translations = {
       password: 'كلمة السر',
       wrongLogin: 'البريد الإلكتروني أو كلمة السر غير صحيحة.',
       tooManyLogins: 'محاولات كثيرة غير صحيحة. حاول مرة أخرى بعد 15 دقيقة.',
+      demoHint: 'زائر؟ ادخل دون حساب. كل البيانات وهمية.',
+      demoSignIn: 'جرّب الموقع كسكرتير',
 
       // After login. The role names are the ones the API uses.
       mainMenu: 'القائمة الرئيسية',
       signOut: 'تسجيل الخروج',
       doctor: 'طبيب',
-      secretary: 'سكرتيرة',
+      secretary: 'سكرتير',
 
       // Patients page
       patients: 'المرضى',
@@ -36,6 +38,7 @@ export const translations = {
       you: 'أنت',
       conversation: 'المحادثة',
       newConversation: 'محادثة جديدة',
+      assistantGreeting: 'كيف أساعدك اليوم؟',
       assistantIntro:
         'اسأل عن مريض: رصيده، زياراته، دفعاته أو ملاحظاته الطبية. أو اسأل عن العيادة: الدوام، الأسعار والتعليمات.',
       exampleBalance: 'كم رصيد وائل جرار؟',
@@ -80,6 +83,9 @@ export const translations = {
       backToPatients: 'رجوع إلى المرضى',
       patientNotFound: 'المريض غير موجود، أو تم حذفه.',
       medicalNotes: 'الملاحظات الطبية',
+      patientName: 'اسم المريض',
+      phoneNumber: 'رقم الهاتف',
+      medicalStatus: 'الحالة الصحية',
       visitsTotal: 'مجموع الزيارات',
       paymentsTotal: 'مجموع الدفعات',
       refundsTotal: 'مجموع المرجع',
@@ -166,6 +172,8 @@ export const translations = {
       email: 'Email',
       password: 'Password',
       wrongLogin: 'Incorrect email or password.',
+      demoHint: 'Just visiting? No account needed. All the data is fake.',
+      demoSignIn: 'Try the app as a secretary',
       tooManyLogins: 'Too many failed attempts. Try again in 15 minutes.',
 
       // After login. The role names are the ones the API uses.
@@ -189,6 +197,7 @@ export const translations = {
       you: 'You',
       conversation: 'Conversation',
       newConversation: 'New conversation',
+      assistantGreeting: 'How can I help you today?',
       assistantIntro:
         'Ask about a patient: their balance, visits, payments or medical notes. Or ask about the clinic: its hours, prices and instructions.',
       exampleBalance: 'What is the balance of وائل جرار?',
@@ -233,6 +242,9 @@ export const translations = {
       backToPatients: 'Back to patients',
       patientNotFound: 'This patient does not exist, or was deleted.',
       medicalNotes: 'Medical notes',
+      patientName: 'Patient name',
+      phoneNumber: 'Phone number',
+      medicalStatus: 'Medical status',
       visitsTotal: 'Total visits',
       paymentsTotal: 'Total payments',
       refundsTotal: 'Total refunds',

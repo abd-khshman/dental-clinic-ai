@@ -8,6 +8,10 @@ import './LoginPage.css';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/; // text @ text . text, without spaces
 
+// For visitors who want to try the app. This password is public on purpose: the account is a
+// secretary, which cannot delete anything, and all the data is fake. server/db/seed.js creates it.
+const DEMO_ACCOUNT = { email: 'demo@clinic.test', password: 'try-the-clinic' };
+
 // Returns a translation key for each wrong field, e.g. { email: 'invalidEmail' }.
 // Keys, not texts, so the messages also change when the language changes.
 function findErrors(email, password) {
@@ -30,7 +34,24 @@ export function LoginPage({ onLogin }) {
   const [formError, setFormError] = useState(''); // the login itself failed, shown above the form
   const [isSending, setIsSending] = useState(false);
 
-  async function handleSubmit(event) {
+  // account: { email, password }
+  async function logIn(account) {
+    setErrors({});
+    setFormError('');
+    setIsSending(true);
+    try {
+      const data = await sendRequest('POST', '/auth/login', account);
+      onLogin(data.user);
+    } catch (error) {
+      if (error.status === 401) setFormError('wrongLogin');
+      else if (error.status === 400) setErrors({ email: 'invalidEmail' }); // our check missed it
+      else if (error.status === 429) setFormError('tooManyLogins');
+      else setFormError('serverError');
+      setIsSending(false);
+    }
+  }
+
+  function handleSubmit(event) {
     event.preventDefault(); // stops the browser from reloading the page
 
     const newErrors = findErrors(email, password);
@@ -42,17 +63,7 @@ export function LoginPage({ onLogin }) {
     if (newErrors.email) return fields.email.focus();
     if (newErrors.password) return fields.password.focus();
 
-    setIsSending(true);
-    try {
-      const data = await sendRequest('POST', '/auth/login', { email, password });
-      onLogin(data.user);
-    } catch (error) {
-      if (error.status === 401) setFormError('wrongLogin');
-      else if (error.status === 400) setErrors({ email: 'invalidEmail' }); // our check missed it
-      else if (error.status === 429) setFormError('tooManyLogins');
-      else setFormError('serverError');
-      setIsSending(false);
-    }
+    logIn({ email, password });
   }
 
   return (
@@ -129,6 +140,18 @@ export function LoginPage({ onLogin }) {
               {t('signIn')}
             </button>
           </form>
+
+          <div className="login__demo">
+            <p className="login__hint">{t('demoHint')}</p>
+            <button
+              className="btn"
+              type="button"
+              disabled={isSending}
+              onClick={() => logIn(DEMO_ACCOUNT)}
+            >
+              {t('demoSignIn')}
+            </button>
+          </div>
         </section>
       </div>
     </main>

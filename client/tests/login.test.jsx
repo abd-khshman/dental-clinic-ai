@@ -70,6 +70,20 @@ describe('login', () => {
     expect(JSON.parse(options.body)).toEqual({ email: 'doctor@clinic.test', password: 'secret' });
   });
 
+  test('a visitor enters with the demo account, without typing anything', async () => {
+    const demoUser = { id: '3', name: 'Demo', email: 'demo@clinic.test', role: 'secretary' };
+    const fakeFetch = await openLoginPage({ status: 200, body: { user: demoUser } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'جرّب الموقع كسكرتير' }));
+
+    await screen.findByText('Demo');
+    const [, options] = fakeFetch.mock.calls[0];
+    expect(JSON.parse(options.body)).toEqual({
+      email: 'demo@clinic.test',
+      password: 'try-the-clinic',
+    });
+  });
+
   test('a wrong password shows a message, and the user can try again', async () => {
     await openLoginPage({ status: 401 });
 
