@@ -108,7 +108,7 @@ export function PatientsPage({ onSessionExpired }) {
         </h1>
         <SearchBox search={search} onSearch={handleSearch} />
         <button
-          className="btn btn--primary btn--with-icon"
+          className="btn btn--primary btn--with-icon btn--add"
           type="button"
           onClick={() => setIsAdding(true)}
         >

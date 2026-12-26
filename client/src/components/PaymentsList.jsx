@@ -13,7 +13,7 @@ export function PaymentsList({ payments, onAdd, onEdit, onDelete }) {
     <section>
       <div className="section-head">
         <h2 className="section-title">{t('payments')}</h2>
-        <button className="btn btn--primary btn--with-icon" type="button" onClick={onAdd}>
+        <button className="btn btn--primary btn--with-icon btn--add" type="button" onClick={onAdd}>
           <Icon name="plus" />
           {t('addPayment')}
         </button>

@@ -315,14 +315,6 @@ function PatientHeader({ patient, totals, onEdit, onDelete }) {
           </div>
 
           <PatientBalance totals={totals} />
-
-          <section className="patient-notes">
-            <h2 className="patient-notes__title">{t('medicalNotes')}</h2>
-            {/* bdi: the text chooses its own direction, but stays under its title */}
-            <p className="patient-notes__text">
-              <bdi>{patient.medical_notes ?? t('none')}</bdi>
-            </p>
-          </section>
         </div>
       </div>
     </header>
@@ -346,10 +338,6 @@ function PatientHeaderSkeleton() {
           </div>
 
           <div className="patient-balance">
-            <span className="skeleton" />
-          </div>
-
-          <div className="patient-notes">
             <span className="skeleton" />
           </div>
         </div>

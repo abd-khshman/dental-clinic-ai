@@ -100,10 +100,10 @@ describe('patient details', () => {
     openPatientPage();
 
     await findName();
-    // Each one is at the top of the page, and on the sheet of visits.
+    // The number and phone are at the top of the page and on the sheet of visits. The notes are only on the sheet.
     expect(screen.getAllByText('A-105')).toHaveLength(2);
     expect(screen.getAllByText('0791234567')).toHaveLength(2);
-    expect(screen.getAllByText('حساسية من البنسلين')).toHaveLength(2);
+    expect(screen.getAllByText('حساسية من البنسلين')).toHaveLength(1);
     expect(getSheetField('رقم الملف')).toBe('A-105');
     expect(getSheetField('اسم المريض')).toBe('سارة خالد');
     expect(getSheetField('رقم الهاتف')).toBe('0791234567');

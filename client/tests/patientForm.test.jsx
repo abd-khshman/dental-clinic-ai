@@ -145,8 +145,8 @@ describe('editing a patient', () => {
     await pressSave();
 
     await waitUntilClosed();
-    // The page shows the new data, at the top and on the sheet of visits.
-    expect(screen.getAllByText('حساسية من البنسلين')).toHaveLength(2);
+    // The page shows the new notes, on the sheet of visits.
+    expect(screen.getAllByText('حساسية من البنسلين')).toHaveLength(1);
     expect(getSentPatients(fakeFetch)).toEqual([{ medical_notes: 'حساسية من البنسلين' }]);
   });
 

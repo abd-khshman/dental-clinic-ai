@@ -16,5 +16,30 @@ services:
       timeout: 5s
       retries: 5
 
+  # The whole app, as it will be published: http://localhost:8080
+  app:
+    build: .
+    profiles: ["app"] # not started by "docker compose up -d", which starts only the database
+    init: true # passes the stop signal to Node, so the container stops at once
+    environment:
+      # pg reads these five by itself when there is no DATABASE_URL. The password is written as it
+      # is, without encoding its special characters.
+      PGHOST: db # inside Docker, the name of the service is its address
+      PGPORT: 5432 # the port inside Docker, not the one on your machine
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      LLM_PROVIDER: ${LLM_PROVIDER}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL}
+    ports:
+      - "8080:3000"
+    depends_on:
+      db:
+        condition: service_healthy # waits until the healthcheck above succeeds
+
 volumes:
   db_data:

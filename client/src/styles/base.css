@@ -184,6 +184,21 @@ textarea {
   gap: var(--space-2);
 }
 
+/* A button that adds something. Its plus sign is in a white circle, close to the round end. */
+.btn--add {
+  padding-block: 0;
+  padding-inline-start: 5px;
+}
+
+.btn--add .icon {
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 7px; /* the plus sign keeps its size of 20px inside the circle */
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--blue);
+}
+
 .btn--quiet {
   border-color: transparent;
 }

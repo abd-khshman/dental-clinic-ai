@@ -82,7 +82,6 @@ export const translations = {
       // Patient page
       backToPatients: 'رجوع إلى المرضى',
       patientNotFound: 'المريض غير موجود، أو تم حذفه.',
-      medicalNotes: 'الملاحظات الطبية',
       patientName: 'اسم المريض',
       phoneNumber: 'رقم الهاتف',
       medicalStatus: 'الحالة الصحية',
@@ -241,7 +240,6 @@ export const translations = {
       // Patient page
       backToPatients: 'Back to patients',
       patientNotFound: 'This patient does not exist, or was deleted.',
-      medicalNotes: 'Medical notes',
       patientName: 'Patient name',
       phoneNumber: 'Phone number',
       medicalStatus: 'Medical status',

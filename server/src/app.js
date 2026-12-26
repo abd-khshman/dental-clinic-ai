@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { pool } from './db.js';
@@ -7,6 +8,11 @@ import { authRouter } from './routes/auth.js';
 import { patientsRouter } from './routes/patients.js';
 import { paymentsRouter } from './routes/payments.js';
 import { visitsRouter } from './routes/visits.js';
+
+// The React files, made by `npm run build` in client/. In development this folder is not needed,
+// because Vite serves React. The tests use their own folder.
+const CLIENT_FOLDER =
+  process.env.CLIENT_FOLDER || fileURLToPath(new URL('../../client/dist', import.meta.url));
 
 // The app without a port: index.js starts it for real, and the tests start their own copy.
 export const app = express();
@@ -34,6 +40,20 @@ app.get('/api/health', async (req, res) => {
     console.error('Health check failed:', error);
     res.status(503).json({ status: 'error', database: 'disconnected' });
   }
+});
+
+// An unknown /api path must not reach the React page below.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// The React files that really exist, such as / and /assets/index.js.
+app.use(express.static(CLIENT_FOLDER));
+
+// Any other path, such as /patients/5, is a page of React Router and not a file. The browser gets
+// index.html, and React chooses the page from the URL. The braces make it match / too.
+app.get('/{*path}', (req, res) => {
+  res.sendFile('index.html', { root: CLIENT_FOLDER });
 });
 
 // Error handler: must come after all routes and must have 4 parameters.
